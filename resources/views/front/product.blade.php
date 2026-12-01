@@ -134,22 +134,24 @@
         </div>
         @endif
 
-        <div class="mt-16 relative overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-violet-900/40 via-zinc-900/60 to-zinc-900/30 p-8 sm:p-10">
-            <div class="absolute -top-24 -right-24 w-72 h-72 bg-violet-600/25 rounded-full blur-[90px] pointer-events-none"></div>
+        <div class="mt-16 relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-700 p-8 sm:p-10 shadow-xl shadow-violet-900/30">
+            <div class="absolute -top-24 -right-16 w-80 h-80 bg-fuchsia-400/30 rounded-full blur-[90px] pointer-events-none"></div>
+            <div class="absolute -bottom-28 -left-20 w-80 h-80 bg-indigo-400/25 rounded-full blur-[90px] pointer-events-none"></div>
+            <div class="absolute inset-0 pointer-events-none opacity-[0.08]" style="background-image:radial-gradient(#fff 1px,transparent 1px);background-size:22px 22px"></div>
             <div class="relative grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 items-center">
                 <div>
-                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-4">{{ $product['badge'] }}</span>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/15 border border-white/25 text-white mb-4">{{ $product['badge'] }}</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('products.cta_title', ['name' => $product['name']]) }}</h2>
-                    <p class="text-zinc-400 leading-relaxed max-w-xl">{{ $product['tagline'] }}</p>
+                    <p class="text-violet-100 leading-relaxed max-w-xl">{{ $product['tagline'] }}</p>
                 </div>
                 <div class="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3">
                     <a href="{{ $product['url'] }}" target="_blank" rel="noopener"
-                       class="inline-flex items-center justify-center gap-2 bg-violet-700 hover:bg-violet-600 text-white font-semibold px-7 py-3.5 rounded-xl transition-all hover:scale-105 hover:shadow-lg hover:shadow-violet-700/30 whitespace-nowrap">
+                       class="inline-flex items-center justify-center gap-2 bg-white text-violet-700 hover:bg-violet-50 font-semibold px-7 py-3.5 rounded-xl transition-all hover:scale-105 shadow-lg shadow-black/10 whitespace-nowrap">
                         {{ __('products.visit') }}: {{ parse_url($product['url'], PHP_URL_HOST) }}
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                     </a>
                     <a href="{{ lurl('contact') }}"
-                       class="inline-flex items-center justify-center gap-2 border border-zinc-700 hover:border-violet-500/50 text-zinc-200 hover:text-white font-semibold px-7 py-3.5 rounded-xl transition-all whitespace-nowrap">
+                       class="inline-flex items-center justify-center gap-2 border border-white/40 hover:bg-white/10 text-white font-semibold px-7 py-3.5 rounded-xl transition-all whitespace-nowrap">
                         {{ __('products.cta_contact') }}
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                     </a>
