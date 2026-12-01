@@ -47,16 +47,16 @@
 <section class="pb-24">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         @foreach($products as $pSlug => $p)
-        <a href="/mehsullar/{{ $pSlug }}" class="group block bg-zinc-900/50 border border-zinc-800/50 rounded-2xl overflow-hidden hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1">
+        <a href="/mehsullar/{{ $pSlug }}" class="group flex flex-col h-full bg-zinc-900/50 border border-zinc-800/50 rounded-2xl overflow-hidden hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1">
             <div class="aspect-[1440/900] overflow-hidden border-b border-zinc-800/50">
                 <img src="{{ asset('images/products/' . $pSlug . '.jpg') }}" alt="{{ $p['name'] }} — {{ $p['tagline'] }}" width="1440" height="900" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105">
             </div>
-            <div class="p-6">
+            <div class="p-6 flex flex-col flex-1">
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-3">{{ $p['badge'] }}</span>
                 <h2 class="text-2xl font-bold text-white mb-1" style="font-family:'Bricolage Grotesque',sans-serif">{{ $p['name'] }}</h2>
                 <p class="text-violet-300 mb-3">{{ $p['tagline'] }}</p>
-                <p class="text-zinc-400 text-sm leading-relaxed mb-4">{{ $p['intro'] }}</p>
-                <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-5">
+                <p class="text-zinc-400 text-sm leading-relaxed mb-4 flex-1">{{ $p['intro'] }}</p>
+                <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-5 min-h-[3.75rem] content-start">
                     @foreach(array_slice($p['features'], 0, 4) as [$ft])
                     <li class="flex items-center gap-2 text-sm text-zinc-300">
                         <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>{{ $ft }}
