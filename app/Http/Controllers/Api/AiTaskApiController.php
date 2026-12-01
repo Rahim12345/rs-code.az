@@ -70,6 +70,8 @@ class AiTaskApiController extends Controller
             'priority'       => ['nullable', Rule::in(array_keys(AiTask::PRIORITIES))],
             'agent'          => ['nullable', 'string', 'max:40'],  // agent slug
             'received_at'    => ['nullable', 'date'],
+            'started_at'     => ['nullable', 'date'],
+            'completed_at'   => ['nullable', 'date'],
             'source_ref'     => ['nullable', 'string', 'max:190'],
         ]);
     }

@@ -113,14 +113,14 @@ class AiTaskController extends Controller
     public static function stampStatus(array &$data, ?AiTask $task): void
     {
         $status = $data['status'] ?? $task?->status ?? 'yeni';
-        if ($status === 'icrada' && !($task?->started_at)) {
+        if ($status === 'icrada' && !($task?->started_at) && empty($data['started_at'])) {
             $data['started_at'] = now();
         }
         if ($status === 'bitdi') {
             if (!($task?->started_at) && empty($data['started_at'])) {
                 $data['started_at'] = $task?->received_at ?? now();
             }
-            if (!($task?->completed_at)) {
+            if (!($task?->completed_at) && empty($data['completed_at'])) {
                 $data['completed_at'] = now();
             }
         }
