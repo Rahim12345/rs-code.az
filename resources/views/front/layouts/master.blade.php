@@ -159,6 +159,7 @@
           },
           "sameAs": [
             "https://www.instagram.com/rs_code.az",
+            "https://www.facebook.com/rscode.az",
             "https://www.linkedin.com/company/rscode"
           ],
           "knowsAbout": [
