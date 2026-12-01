@@ -67,6 +67,48 @@
     .l-ava { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; flex: none; }
     .agent-label.dim { opacity: .18; }
     .t-stats b { display: block; font-size: 15px; color: #0f172a; } .t-stats span { font-size: 10.5px; color: #64748b; }
+    /* Select2: geniş siyahı */
+    .select2-dropdown.s2-wide { min-width: 340px; box-shadow: 0 12px 32px rgba(15,23,42,.18); }
+    .select2-dropdown.s2-wide .select2-results > .select2-results__options { max-height: 440px; }
+    .select2-dropdown.s2-wide .select2-results__option { white-space: nowrap; }
+    /* Musiqi paneli */
+    #music-panel { position: absolute; right: 16px; bottom: 62px; width: 380px; max-width: calc(100% - 32px); max-height: min(560px, calc(100% - 90px)); display: none; flex-direction: column; background: rgba(15,23,42,.96); color: #e2e8f0; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.45); z-index: 30; overflow: hidden; backdrop-filter: blur(8px); }
+    #music-panel.open { display: flex; }
+    #music-panel .mp-head { padding: 12px 12px 8px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    #music-panel .mp-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.06); border-radius: 9px; padding: 3px; }
+    #music-panel .mp-tabs button { flex: 1; font-size: 12px; font-weight: 600; color: #94a3b8; border-radius: 7px; padding: 6px 0; }
+    #music-panel .mp-tabs button.on { background: #4f46e5; color: #fff; }
+    #music-panel .mp-search { margin-top: 8px; position: relative; }
+    #music-panel .mp-search input { width: 100%; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 9px; color: #f1f5f9; font-size: 13px; padding: 8px 10px 8px 32px; outline: none; }
+    #music-panel .mp-search input:focus { border-color: #818cf8; }
+    #music-panel .mp-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 12px; }
+    #music-panel .mp-list { flex: 1; overflow-y: auto; padding: 6px; scrollbar-width: thin; min-height: 120px; }
+    #music-panel .mp-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 9px; cursor: pointer; }
+    #music-panel .mp-row:hover { background: rgba(255,255,255,.06); }
+    #music-panel .mp-row.cur { background: rgba(79,70,229,.28); }
+    #music-panel .mp-art { width: 38px; height: 38px; border-radius: 7px; object-fit: cover; flex: none; background: #1e293b; }
+    #music-panel .mp-meta { flex: 1; min-width: 0; }
+    #music-panel .mp-t { font-size: 12.5px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #music-panel .mp-a { font-size: 11.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #music-panel .mp-d { font-size: 11px; color: #64748b; flex: none; }
+    #music-panel .mp-fav { flex: none; color: #64748b; font-size: 14px; padding: 4px; }
+    #music-panel .mp-fav.on { color: #f43f5e; }
+    #music-panel .mp-empty { text-align: center; color: #64748b; font-size: 12.5px; padding: 28px 10px; }
+    #music-panel .mp-player { border-top: 1px solid rgba(255,255,255,.08); padding: 10px 12px; }
+    #music-panel .mp-now { display: flex; align-items: center; gap: 10px; }
+    #music-panel .mp-ctrl { display: flex; align-items: center; gap: 4px; flex: none; }
+    #music-panel .mp-ctrl button { width: 32px; height: 32px; border-radius: 50%; color: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; }
+    #music-panel .mp-ctrl button:hover { background: rgba(255,255,255,.1); }
+    #music-panel .mp-ctrl .mp-play { background: #4f46e5; color: #fff; }
+    #music-panel .mp-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 10.5px; color: #64748b; }
+    #music-panel .mp-bar input[type=range] { flex: 1; accent-color: #6366f1; height: 4px; }
+    #music-panel .mp-vol { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: #64748b; }
+    #music-panel .mp-vol input { flex: 1; accent-color: #6366f1; }
+    #music-panel .mp-hint { font-size: 10.5px; color: #475569; margin-top: 6px; text-align: right; }
+    #music-panel .mp-gen { padding: 18px 14px; font-size: 12.5px; color: #94a3b8; line-height: 1.6; }
+    #music-panel .mp-gen button { margin-top: 10px; background: #4f46e5; color: #fff; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 12.5px; }
+    #btn-music.wait { animation: mpPulse 1.4s ease-in-out infinite; }
+    @keyframes mpPulse { 50% { box-shadow: 0 0 0 4px rgba(99,102,241,.35); } }
 </style>
 @endpush
 
@@ -84,12 +126,36 @@
     <div id="office-tools" class="ov">
         <button type="button" data-open-tasks title="Cari işlər və tapşırıqlar (T)"><i class="fa-solid fa-bolt"></i> Cari işlər</button>
         <button type="button" id="btn-music" title="Musiqi (M)"><i class="fa-solid fa-music"></i> Musiqi</button>
-        <input type="range" id="music-vol" min="0" max="100" value="45" title="Səs" style="width:80px;accent-color:#6366f1;display:none">
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
     </div>
     <div id="agent-panel"></div>
+    <div id="music-panel" aria-label="Musiqi">
+        <div class="mp-head">
+            <div class="mp-tabs">
+                <button type="button" data-mp-tab="search" class="on"><i class="fa-solid fa-magnifying-glass"></i> Axtar</button>
+                <button type="button" data-mp-tab="favs"><i class="fa-solid fa-heart"></i> Sevimlilər</button>
+                <button type="button" data-mp-tab="gen"><i class="fa-solid fa-wave-square"></i> Lo-fi generator</button>
+            </div>
+            <div class="mp-search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="mp-q" placeholder="Mahnı, ifaçı və ya janr (məs. lofi, jazz, piano)…" autocomplete="off"></div>
+        </div>
+        <div class="mp-list" id="mp-list"></div>
+        <div class="mp-player">
+            <div class="mp-now">
+                <img class="mp-art" id="mp-art" alt="">
+                <div class="mp-meta"><div class="mp-t" id="mp-title">Heç nə oxunmur</div><div class="mp-a" id="mp-artist">Siyahıdan mahnı seçin</div></div>
+                <div class="mp-ctrl">
+                    <button type="button" id="mp-prev" title="Əvvəlki"><i class="fa-solid fa-backward-step"></i></button>
+                    <button type="button" id="mp-play" class="mp-play" title="Oxut / dayandır (M)"><i class="fa-solid fa-play"></i></button>
+                    <button type="button" id="mp-next" title="Növbəti"><i class="fa-solid fa-forward-step"></i></button>
+                </div>
+            </div>
+            <div class="mp-bar"><span id="mp-cur">0:00</span><input type="range" id="mp-seek" min="0" max="1000" value="0"><span id="mp-dur">0:00</span></div>
+            <div class="mp-vol"><i class="fa-solid fa-volume-low"></i><input type="range" id="music-vol" min="0" max="100" value="45"><i class="fa-solid fa-volume-high"></i></div>
+            <div class="mp-hint">Mahnılar Audius-dan canlı axınla gəlir — heç nə endirilmir</div>
+        </div>
+    </div>
 
     <aside id="tasks-drawer" aria-label="Tapşırıqlar">
         <header>
@@ -772,6 +838,19 @@ function updateAgent(o, dt, t) {
 }
 
 // ───────────────────────── Panel ─────────────────────────
+
+// Select2 açılanda siyahı geniş olsun və ekranın sağından çıxmasın
+function wideSelect2($el) {
+    $el.on('select2:open', () => setTimeout(() => {
+        const dd = document.querySelector('.select2-container--open .select2-dropdown');
+        if (!dd) return;
+        dd.classList.add('s2-wide');
+        const box = dd.parentElement; box.style.transform = '';
+        const sel = $el.next('.select2')[0], lim = sel ? sel.getBoundingClientRect().right : window.innerWidth - 10;
+        const r = dd.getBoundingClientRect(), over = r.right - lim;   // sağ kənar seçim qutusunun sağı ilə bərabər
+        if (over > 0) box.style.transform = `translateX(${-over}px)`;
+    }, 0));
+}
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function showPanel(id) {
     const o = agentObjs.get(id); if (!o) return;
@@ -857,6 +936,7 @@ async function loadTasks() {
             language: { noResults: () => 'Tapılmadı', searching: () => 'Axtarılır…' },
         });
         $c.on('change', () => { tf.company = cSel.value; loadTasks(); });
+        wideSelect2($c);
         tMeta = true;
     }
     document.getElementById('t-chips').innerHTML = j.companies.map(c =>
@@ -983,6 +1063,7 @@ function fillLiveFilters() {
         .on('change', () => { lf.dept = dSel.value; renderLive(); });
     $(cSel).select2({ placeholder: 'Bütün şirkətlər', allowClear: true, width: '100%', matcher: azMatcher, templateResult: fmt, dropdownParent: $(drawer), language: lang })
         .on('change', () => { lf.company = cSel.value; renderLive(); });
+    wideSelect2($(cSel));
 }
 document.getElementById('l-status').addEventListener('click', e => {
     const b = e.target.closest('[data-st]'); if (!b) return;
@@ -1076,12 +1157,17 @@ document.addEventListener('keydown', e => {
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'Escape') closeTasks();
     if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
-    if (e.key === 'm' || e.key === 'M') { toggleMusic(); saveMusic(); }
+    if (e.key === 'm' || e.key === 'M') togglePlay();
 });
 const rotBtn = document.getElementById('btn-rotate');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
 const snowBtn = document.getElementById('btn-snow');
-snowBtn.addEventListener('click', () => { snow.visible = !snow.visible; snowBtn.classList.toggle('on', snow.visible); });
+const SNOW_KEY = 'rs-office-snow';
+try { if (localStorage.getItem(SNOW_KEY) === '0') { snow.visible = false; snowBtn.classList.remove('on'); } } catch (e) {}
+snowBtn.addEventListener('click', () => {
+    snow.visible = !snow.visible; snowBtn.classList.toggle('on', snow.visible);
+    try { localStorage.setItem(SNOW_KEY, snow.visible ? '1' : '0'); } catch (e) {}
+});
 
 // ───────────────────────── Musiqi: brauzerdə yaranan orijinal lo-fi (kod yazmaq üçün) ─────────────────────────
 let AC = null, master = null, musicOn = false, musicTimer = null, nextNote = 0, step = 0, delay = null, NOISE = null;
@@ -1142,33 +1228,162 @@ function startMusic() {
     nextNote = AC.currentTime + 0.1; musicTimer = setInterval(schedule, 25); musicOn = true;
 }
 function stopMusic() { clearInterval(musicTimer); musicOn = false; if (AC) AC.suspend(); }
-function toggleMusic() {
-    musicOn ? stopMusic() : startMusic();
-    const btn = document.getElementById('btn-music');
-    btn.classList.toggle('on', musicOn);
-    btn.innerHTML = musicOn ? '<i class="fa-solid fa-volume-high"></i> Lo-fi' : '<i class="fa-solid fa-music"></i> Musiqi';
-    document.getElementById('music-vol').style.display = musicOn ? 'inline-block' : 'none';
+
+// ───────────────────────── Musiqi pleyeri: Audius API (canlı axtarış, axın), sevimlilər, generator ─────────────────────────
+const AUDIUS = 'https://api.audius.co/v1', APP = 'app_name=RSCODE_OFFICE';
+const MKEY = 'rs-office-music2', FKEY = 'rs-office-music-favs';
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const audio = new Audio(); audio.preload = 'auto'; window.rsOfficeAudio = audio;
+const mp = {
+    panel: document.getElementById('music-panel'), list: document.getElementById('mp-list'), q: document.getElementById('mp-q'),
+    btn: document.getElementById('btn-music'), play: document.getElementById('mp-play'), seek: document.getElementById('mp-seek'), vol: document.getElementById('music-vol'),
+};
+let st = Object.assign({ on: false, mode: 'audius', vol: 45, track: null, pos: 0, queue: [], q: '' }, lsGet(MKEY, {}));
+let favs = lsGet(FKEY, []), tab = 'search', results = [], seeking = false, searchTimer = null, searchSeq = 0;
+mp.vol.value = st.vol; audio.volume = st.vol / 100;
+
+const fmtT = x => { x = Math.max(0, Math.floor(x || 0)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+const slim = t => ({ id: t.id, title: t.title, artist: t.user?.name || t.artist || '', art: t.artwork?.['150x150'] || t.art || '', duration: t.duration || 0 });
+const isFav = id => favs.some(f => f.id === id);
+function saveState() { st.vol = +mp.vol.value; if (st.mode === 'audius' && st.track) st.pos = audio.currentTime || st.pos; lsSet(MKEY, st); }
+window.addEventListener('pagehide', saveState);
+setInterval(() => { if (st.on) saveState(); }, 5000);
+
+function playing() { return st.mode === 'gen' ? musicOn : !audio.paused; }
+function syncUI() {
+    const on = playing();
+    mp.btn.classList.toggle('on', on || mp.panel.classList.contains('open'));
+    mp.btn.innerHTML = on ? '<i class="fa-solid fa-volume-high"></i> ' + (st.mode === 'gen' ? 'Lo-fi' : 'Musiqi') : '<i class="fa-solid fa-music"></i> Musiqi';
+    mp.play.innerHTML = on ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+    const t = st.mode === 'gen' ? { title: 'Lo-fi generator', artist: 'Brauzerdə yaranan orijinal musiqi', art: '' } : st.track;
+    document.getElementById('mp-title').textContent = t ? t.title : 'Heç nə oxunmur';
+    document.getElementById('mp-artist').textContent = t ? t.artist : 'Siyahıdan mahnı seçin';
+    const art = document.getElementById('mp-art'); art.src = t?.art || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    mp.list.querySelectorAll('.mp-row').forEach(r => r.classList.toggle('cur', st.mode === 'audius' && r.dataset.id === st.track?.id));
 }
-const MUSIC_KEY = 'rs-office-music';
-function saveMusic() { try { localStorage.setItem(MUSIC_KEY, JSON.stringify({ on: musicOn, vol: +document.getElementById('music-vol').value })); } catch (e) {} }
-document.getElementById('btn-music').addEventListener('click', () => { toggleMusic(); saveMusic(); });
-document.getElementById('music-vol').addEventListener('input', e => { if (master) master.gain.value = (+e.target.value / 100) * 0.9; saveMusic(); });
-(function restoreMusic() {
-    let st = null; try { st = JSON.parse(localStorage.getItem(MUSIC_KEY) || 'null'); } catch (e) {}
-    if (!st) return;
-    if (typeof st.vol === 'number') document.getElementById('music-vol').value = st.vol;
+function rowHtml(t) {
+    return `<div class="mp-row" data-id="${esc(t.id)}"><img class="mp-art" loading="lazy" src="${esc(t.art)}" alt="" onerror="this.style.visibility='hidden'">
+        <div class="mp-meta"><div class="mp-t">${esc(t.title)}</div><div class="mp-a">${esc(t.artist)}</div></div>
+        <span class="mp-d">${fmtT(t.duration)}</span><button type="button" class="mp-fav ${isFav(t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" title="Sevimlilər"><i class="fa-${isFav(t.id) ? 'solid' : 'regular'} fa-heart"></i></button></div>`;
+}
+function renderList() {
+    document.querySelector('#music-panel .mp-search').style.display = tab === 'search' ? '' : 'none';
+    if (tab === 'gen') {
+        mp.list.innerHTML = `<div class="mp-gen"><b style="color:#e2e8f0">Lo-fi generator</b><br>İnternetsiz, brauzerdə real vaxtda yaranan orijinal lo-fi: akkordlar, bas, nağara və vinil xışıltısı. Kod yazmaq üçün sakit fon.<br><button type="button" id="mp-gen-go">${st.mode === 'gen' && musicOn ? '<i class="fa-solid fa-pause"></i> Dayandır' : '<i class="fa-solid fa-play"></i> Generatoru başlat'}</button></div>`;
+        document.getElementById('mp-gen-go').onclick = () => { st.mode === 'gen' && musicOn ? pause() : playGen(); renderList(); };
+        return;
+    }
+    const arr = tab === 'favs' ? favs : results;
+    mp.list.innerHTML = arr.length ? arr.map(rowHtml).join('') : `<div class="mp-empty">${tab === 'favs' ? 'Hələ sevimli mahnı yoxdur — siyahıda <i class="fa-regular fa-heart"></i> düyməsinə basın.' : 'Nəticə tapılmadı.'}</div>`;
+    syncUI();
+}
+async function search(q) {
+    const my = ++searchSeq;
+    mp.list.innerHTML = '<div class="mp-empty"><i class="fa-solid fa-spinner fa-spin"></i> Axtarılır…</div>';
+    try {
+        const url = q.trim() ? `${AUDIUS}/tracks/search?query=${encodeURIComponent(q.trim())}&limit=40&${APP}` : `${AUDIUS}/tracks/trending?genre=Lo-Fi&limit=40&${APP}`;
+        const j = await (await fetch(url)).json();
+        if (my !== searchSeq) return;
+        results = (j.data || []).filter(t => t.is_streamable !== false && !t.is_delete).map(slim);
+    } catch (e) { if (my === searchSeq) { results = []; mp.list.innerHTML = '<div class="mp-empty">Musiqi xidmətinə qoşulmaq olmadı. İnterneti yoxlayın.</div>'; return; } }
+    if (tab === 'search') renderList();
+}
+mp.q.value = st.q || '';
+mp.q.addEventListener('input', () => { st.q = mp.q.value; clearTimeout(searchTimer); searchTimer = setTimeout(() => search(mp.q.value), 350); });
+
+function currentList() { return st.queue?.length ? st.queue : (tab === 'favs' ? favs : results); }
+function playTrack(t, list, startAt = 0) {
+    if (musicOn) stopMusic();
+    st.mode = 'audius'; st.track = slim(t); st.pos = startAt; st.on = true;
+    if (list) st.queue = list.map(slim).slice(0, 100);
+    audio.src = `${AUDIUS}/tracks/${encodeURIComponent(t.id)}/stream?${APP}`;
+    audio.currentTime = 0;
+    const go = () => { if (startAt) { try { audio.currentTime = startAt; } catch (e) {} } };
+    audio.addEventListener('loadedmetadata', go, { once: true });
+    const pr = audio.play(); saveState(); syncUI();
+    return pr;
+}
+function playGen() { audio.pause(); st.mode = 'gen'; st.on = true; startMusic(); master.gain.value = (+mp.vol.value / 100) * 0.9; saveState(); syncUI(); }
+function pause() { if (st.mode === 'gen') stopMusic(); else audio.pause(); st.on = false; saveState(); syncUI(); }
+function resume() {
+    if (st.mode === 'gen') return playGen();
+    if (!st.track) { const l = currentList(); if (l.length) return playTrack(l[0], l); mp.panel.classList.add('open'); return; }
+    if (!audio.src) return playTrack(st.track, null, st.pos);
+    st.on = true; const pr = audio.play(); saveState(); syncUI(); return pr;
+}
+function togglePlay() { playing() ? pause() : resume(); }
+function mpStep(d) {
+    if (st.mode !== 'audius') return;
+    const l = currentList(); if (!l.length) return;
+    const i = l.findIndex(x => x.id === st.track?.id);
+    playTrack(l[(i + d + l.length) % l.length], l);
+}
+audio.addEventListener('ended', () => mpStep(1));
+audio.addEventListener('error', () => { if (st.on && st.mode === 'audius' && st.track) setTimeout(() => mpStep(1), 800); });   // axın açılmasa növbətiyə keç
+audio.addEventListener('play', syncUI); audio.addEventListener('pause', syncUI);
+audio.addEventListener('timeupdate', () => {
+    const d = audio.duration || st.track?.duration || 0;
+    document.getElementById('mp-cur').textContent = fmtT(audio.currentTime);
+    document.getElementById('mp-dur').textContent = fmtT(d);
+    if (!seeking && d) mp.seek.value = Math.round(audio.currentTime / d * 1000);
+});
+mp.seek.addEventListener('input', () => { seeking = true; });
+mp.seek.addEventListener('change', () => { const d = audio.duration; if (d) audio.currentTime = mp.seek.value / 1000 * d; seeking = false; });
+mp.vol.addEventListener('input', () => { audio.volume = mp.vol.value / 100; if (master) master.gain.value = (+mp.vol.value / 100) * 0.9; saveState(); });
+
+mp.list.addEventListener('click', e => {
+    const fb = e.target.closest('[data-fav]');
+    if (fb) {
+        e.stopPropagation();
+        const id = fb.dataset.fav, src = [...results, ...favs, ...(st.queue || [])].find(x => x.id === id);
+        favs = isFav(id) ? favs.filter(f => f.id !== id) : (src ? [slim(src), ...favs] : favs);
+        lsSet(FKEY, favs); renderList(); return;
+    }
+    const row = e.target.closest('.mp-row'); if (!row) return;
+    const list = tab === 'favs' ? favs : results, t = list.find(x => x.id === row.dataset.id);
+    if (!t) return;
+    if (st.mode === 'audius' && st.track?.id === t.id && audio.src) togglePlay(); else playTrack(t, list);
+});
+document.querySelectorAll('[data-mp-tab]').forEach(b => b.addEventListener('click', () => {
+    tab = b.dataset.mpTab;
+    document.querySelectorAll('[data-mp-tab]').forEach(x => x.classList.toggle('on', x === b));
+    if (tab === 'search' && !results.length) search(mp.q.value); else renderList();
+}));
+document.getElementById('mp-play').addEventListener('click', togglePlay);
+document.getElementById('mp-prev').addEventListener('click', () => mpStep(-1));
+document.getElementById('mp-next').addEventListener('click', () => mpStep(1));
+mp.btn.addEventListener('click', () => {
+    mp.panel.classList.toggle('open');
+    if (mp.panel.classList.contains('open') && !results.length && tab === 'search') search(mp.q.value);
+    syncUI();
+});
+function toggleMusic() { togglePlay(); }
+function saveMusic() { saveState(); }
+
+// Səhifə yenilənəndə: musiqi açıq idisə davam etsin (brauzer icazə verməsə — ilk toxunuşda avtomatik)
+(function restorePlayer() {
+    syncUI();
     if (!st.on) return;
-    // brauzer səsi yalnız istifadəçi toxunandan sonra buraxır — ilk klik/düymədə avtomatik davam edir
-    const btn = document.getElementById('btn-music');
-    btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Lo-fi (davam üçün klik)'; btn.classList.add('on');
-    document.getElementById('music-vol').style.display = 'inline-block';
-    const resume = ev => {
-        if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music')) return;   // düymənin öz klikinə qarışma
-        if (!musicOn) { toggleMusic(); saveMusic(); }
-        window.removeEventListener('pointerdown', resume, true); window.removeEventListener('keydown', resume, true);
+    const kick = () => {
+        const pr = st.mode === 'gen' ? (playGen(), Promise.resolve()) : (audio.src ? audio.play() : playTrack(st.track, null, st.pos));
+        return Promise.resolve(pr).then(() => (st.mode === 'gen' ? (AC && AC.state === 'running') : !audio.paused));
     };
-    window.addEventListener('pointerdown', resume, true); window.addEventListener('keydown', resume, true);
-    try { startMusic(); if (AC && AC.state === 'running') { musicOn = true; btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Lo-fi'; window.removeEventListener('pointerdown', resume, true); window.removeEventListener('keydown', resume, true); } else { stopMusic(); musicOn = false; } } catch (e) {}
+    const onGesture = () => {
+        window.removeEventListener('pointerdown', onGesture, true); window.removeEventListener('keydown', onGesture, true);
+        mp.btn.classList.remove('wait');
+        if (!playing()) { st.on = true; kick().catch(() => {}); }
+    };
+    const waitGesture = () => {
+        mp.btn.classList.add('wait'); mp.btn.title = 'Musiqi davam etmək üçün səhifəyə bir dəfə toxunun';
+        window.addEventListener('pointerdown', onGesture, true); window.addEventListener('keydown', onGesture, true);
+    };
+    if (st.mode === 'gen') {
+        try { startMusic(); } catch (e) {}
+        setTimeout(() => { if (!AC || AC.state !== 'running') { stopMusic(); st.on = true; waitGesture(); } syncUI(); }, 300);
+    } else if (st.track) {
+        kick().then(ok => { if (!ok) waitGesture(); }).catch(() => { st.on = true; saveState(); waitGesture(); });
+    }
 })();
 
 // ───────────────────────── Ölçü və animasiya ─────────────────────────
