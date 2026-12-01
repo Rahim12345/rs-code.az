@@ -477,18 +477,19 @@ const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.62;   // FLAG_VIS: sallanan hi
 makeFlag(AZ_FLAG, -10.6, -16.4);
 makeFlag(RS_FLAG, 6.0, -16.4);
 function waveFlags(t) {
-    // Eni dirəyə tikili; parça dirəkdən dərhal aşağı düşüb dirəyin ətrafında hamar konus əmələ gətirir (külək yoxdur)
+    // Eni dirəyə bir düz xətt üzrə tikilir (dirək boyunca şaquli tikiş); parça dirəyin YALNIZ bir tərəfində
+    // aşağı sallanıb yarım-konus kimi açılır — dirək parçanın içindən keçmir, külək yoxdur
     flags.forEach(f => {
-        const p = f.geo.attributes.position.array, SPAN = Math.PI * 1.5, TOT = FLAG_H * 0.25 + f.Lf * 1.15;
+        const p = f.geo.attributes.position.array, SPAN = Math.PI * 0.95, PHI = 0.85;   // PHI: yarım-konusun mərkəz istiqaməti (ön-sağ)
         for (let i = 0; i < p.length; i += 3) {
-            const u = f.base[i], v = -f.base[i + 1];                                        // u: dirəkdən fly-a, v: eni (dirək boyunca)
-            const d = u * f.Lf, k = Math.min(1, u / 0.15), s = k * k * (3 - 2 * k);
-            const depth = FLAG_H * 0.25 + d * 1.15;
-            const r = 0.045 + 0.4 * Math.pow(depth / TOT, 0.9) + Math.sin(v * Math.PI * 5) * 0.008 * (depth / TOT);
-            const th = (0.5 - v) * SPAN + Math.sin(t * 0.5 + f.phase) * 0.01 * u;
-            const cx = Math.sin(th) * r, cy = -depth, cz = Math.cos(th) * r;                // konus üzərində
-            const hx = d, hy = -v * FLAG_H, hz = 0;                                          // dirəyə tikili kənar
-            p[i] = hx + (cx - hx) * s; p[i + 1] = hy + (cy - hy) * s; p[i + 2] = hz + (cz - hz) * s;
+            const u = f.base[i], v = -f.base[i + 1];                                        // u: tikişdən fly-a, v: tikiş boyunca
+            const d = u * f.Lf;
+            const phi = PHI + (0.5 - v) * SPAN * Math.min(1, u * 3);                        // tikişdə hamısı bir xətt, aşağıda yelpiklənir
+            const R = 0.03 + 0.42 * (1 - Math.exp(-2.4 * u)) + Math.sin(v * Math.PI * 5) * 0.015 * u;
+            const drop = d * 1.05 + Math.sin(t * 0.5 + f.phase) * 0.003 * u;
+            p[i] = Math.sin(phi) * R;
+            p[i + 1] = -v * FLAG_H * (1 - 0.35 * Math.min(1, u * 2)) - drop;
+            p[i + 2] = Math.cos(phi) * R;
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
