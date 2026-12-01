@@ -54,7 +54,7 @@
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div>
         <h1 class="text-xl font-bold text-gray-900">RS-CODE AI — 3D Ofis 🎄</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Şöbələr, agentlər və canlı iş; boş agentlər istirahət zonasında (hər 20 saniyədə yenilənir)</p>
+        <p class="text-sm text-gray-500 mt-0.5">Şöbələr, agentlər və canlı iş; boş agentlər istirahət edir, tapşırıq gələn kimi masasına qaçır (hər 8 saniyədə yenilənir)</p>
     </div>
     <div class="flex items-center gap-3">
         <span class="text-xs text-gray-400">Yenilənib: <span id="office-time">—</span></span>
@@ -266,6 +266,8 @@ function waveFlags(t) {
     });
 }
 
+const treeFlash = new THREE.PointLight(0xffffff, 0, 9); treeFlash.position.set(TREE.x, 2.2, TREE.z + 4.5); scene.add(treeFlash);
+
 // qar
 const SNOW_N = 1600;
 const snowGeo = new THREE.BufferGeometry();
@@ -329,14 +331,14 @@ const bar = (() => {
 
 // fəaliyyət yerləri
 const SPOTS = {
-    foos:   { label: '⚽ Stolüstü futbol', stand: true, list: [
+    foos:   { label: '⚽ Stolüstü futbol', walk: 'Stolüstü futbola gedir', stand: true, list: [
         { x: FOOS.x - 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x + 0.6, z: FOOS.z + 1.15, ry: Math.PI },
         { x: FOOS.x + 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x - 0.6, z: FOOS.z + 1.15, ry: Math.PI }] },
-    ps:     { label: '🎮 PlayStation oynayır', stand: false, list: [
+    ps:     { label: '🎮 PlayStation oynayır', walk: 'PlayStation oynamağa gedir', stand: false, list: [
         { x: PS.x - 0.65, z: PS.z + 0.05, ry: Math.PI }, { x: PS.x + 0.65, z: PS.z + 0.05, ry: Math.PI }] },
-    coffee: { label: '☕ Qəhvə-çay içir', stand: true, list: [
+    coffee: { label: '☕ Qəhvə-çay içir', walk: 'Qəhvə-çaya gedir', stand: true, list: [
         { x: BAR.x - 0.7, z: BAR.z - 0.35, ry: 0 }, { x: BAR.x + 0.7, z: BAR.z - 0.35, ry: 0 }, { x: BAR.x + 1.9, z: BAR.z + 0.6, ry: -Math.PI / 2 }] },
-    tree:   { label: '🎄 Yolkanın yanında', stand: true, list: [
+    tree:   { label: '📸 Yolkanın yanında şəkil çəkdirir', walk: 'Yolkanın yanında şəkil çəkdirməyə gedir', stand: true, list: [
         { x: TREE.x - 3.2, z: TREE.z + 0.4, ry: Math.PI / 2 }, { x: TREE.x + 3.2, z: TREE.z + 0.4, ry: -Math.PI / 2 }, { x: TREE.x, z: TREE.z + 3.3, ry: Math.PI }] },
 };
 Object.values(SPOTS).forEach(s => s.list.forEach(p => (p.taken = null)));
@@ -461,26 +463,56 @@ function routeTo(o, target) {
     }
     o.path = pts;
 }
+const PAIR = { foos: true, ps: true };          // iki nəfərlik oyunlar
+function isFreeAtDesk(x) { return x.mode === 'desk' && x.data.status === 'idle' && !x.partner; }
+function sendTo(o, kind, spot, playFor) {
+    spot.taken = o.data.id; o.spot = spot; o.activity = kind; o.playFor = playFor;
+    routeTo(o, spot); o.mode = 'walk-out';
+    setRoleText(o, '🚶 ' + SPOTS[kind].walk);
+}
 function startActivity(o) {
     const kinds = ['coffee', 'foos', 'ps', 'tree', 'coffee', 'foos'];
-    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    let kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const playFor = 30 + Math.random() * 35;
+    if (PAIR[kind]) {
+        const spots = SPOTS[kind].list.filter(p => !p.taken);
+        const partners = [...agentObjs.values()].filter(x => x !== o && isFreeAtDesk(x));
+        if (spots.length >= 2 && partners.length) {
+            // oyun yerləri cüt-cüt: futbolda üz-üzə (0↔1, 2↔3), PS-də yan-yana
+            const pairIdx = SPOTS[kind].list.indexOf(spots[0]);
+            const mate = kind === 'foos' ? SPOTS[kind].list[pairIdx ^ 1] : spots[1];
+            const s1 = spots[0], s2 = mate && !mate.taken ? mate : spots[1];
+            const p = partners[Math.floor(Math.random() * partners.length)];
+            o.partner = p; p.partner = o;
+            sendTo(o, kind, s1, playFor); sendTo(p, kind, s2, playFor);
+            return;
+        }
+        kind = Math.random() < 0.6 ? 'coffee' : 'tree';   // yoldaş yoxdur — tək fəaliyyət
+    }
     const spot = freeSpot(kind); if (!spot) return;
-    spot.taken = o.data.id; o.spot = spot; o.activity = kind;
-    routeTo(o, spot); o.mode = 'walk-out';
-    setRoleText(o, '🚶 ' + SPOTS[kind].label.replace(/^\S+\s/, '') + ' gedir');
+    sendTo(o, kind, spot, playFor);
 }
-function goBack(o) {
+function goBack(o, urgent = false) {
+    const p = o.partner;
+    o.urgent = urgent;
+    o.partner = null;
     if (o.spot) { o.spot.taken = null; o.spot = null; }
     if (o.activity === 'coffee') o.cupUntil = performance.now() + 40000;
     o.activity = null; routeTo(o, 'desk'); o.mode = 'walk-back';
-    setRoleText(o, '🚶 Masasına qayıdır');
+    setRoleText(o, urgent ? '🏃 Tapşırığa tələsir' : '🚶 Masasına qayıdır');
+    if (p && p.partner === o) { p.partner = null; if (p.mode === 'act' || p.mode === 'walk-out') goBack(p); }
 }
+const bothPlaying = kind => {
+    const objs = [...agentObjs.values()].filter(x => x.activity === kind && x.mode === 'act' && x.partner && x.partner.mode === 'act');
+    return objs.length >= 2;
+};
 function setRoleText(o, txt) { o.el.querySelector('.role').textContent = txt || o.data.role; }
 
 function updateAgent(o, dt, t) {
     const g = o.person.group, a = o.data;
     const wantsDesk = a.status !== 'idle';
-    if (wantsDesk && (o.mode === 'act' || o.mode === 'walk-out')) goBack(o);
+    if (wantsDesk && (o.mode === 'act' || o.mode === 'walk-out')) goBack(o, true);
+    if (wantsDesk && o.mode === 'walk-back' && !o.urgent) { o.urgent = true; setRoleText(o, '🏃 Tapşırığa tələsir'); }
 
     if (o.mode === 'desk') {
         g.position.lerp(o.seat, 0.2); g.rotation.y = 0;
@@ -492,24 +524,27 @@ function updateAgent(o, dt, t) {
         const next = o.path[0];
         if (!next) {
             if (o.mode === 'walk-out') {
-                o.mode = 'act'; o.timer = 25 + Math.random() * 35;
+                o.mode = 'act'; o.timer = o.playFor || (25 + Math.random() * 35);
                 g.rotation.y = o.spot.ry; g.position.y = SPOTS[o.activity].stand ? 0.25 : 0;
-                setRoleText(o, SPOTS[o.activity].label);
-            } else { o.mode = 'desk'; o.timer = 10 + Math.random() * 15; setRoleText(o, null); }
+                setRoleText(o, PAIR[o.activity] && o.partner ? `${SPOTS[o.activity].label} — ${o.partner.data.name} ilə` : SPOTS[o.activity].label);
+            } else { o.mode = 'desk'; o.urgent = false; o.timer = 10 + Math.random() * 15; setRoleText(o, null); }
         } else {
             const dir = next.clone().sub(g.position); dir.y = 0;
-            const dist = dir.length(); const step = 2.6 * dt;
+            const dist = dir.length(); const step = (o.urgent ? 5.6 : 2.6) * dt;
             if (dist <= step) { g.position.x = next.x; g.position.z = next.z; g.position.y = next.y; o.path.shift(); }
-            else { dir.normalize(); g.position.addScaledVector(dir, step); g.position.y = 0.25 + Math.abs(Math.sin(t * 9 + o.phase)) * 0.06; g.rotation.y = Math.atan2(dir.x, dir.z); }
+            else { dir.normalize(); g.position.addScaledVector(dir, step); g.position.y = 0.25 + Math.abs(Math.sin(t * (o.urgent ? 16 : 9) + o.phase)) * (o.urgent ? 0.1 : 0.06); g.rotation.y = Math.atan2(dir.x, dir.z); }
         }
     } else if (o.mode === 'act') {
         o.timer -= dt;
-        if (o.activity === 'foos') g.position.x = o.spot.x + Math.sin(t * 3 + o.phase) * 0.15;
-        if (o.activity === 'ps') o.person.head.rotation.x = Math.sin(t * 5 + o.phase) * 0.06;
+        const playing = PAIR[o.activity] && o.partner && o.partner.mode === 'act';
+        if (o.activity === 'foos' && playing) g.position.x = o.spot.x + Math.sin(t * 3 + o.phase) * 0.15;
+        if (o.activity === 'ps' && playing) o.person.head.rotation.x = Math.sin(t * 5 + o.phase) * 0.06;
+        if (PAIR[o.activity] && !playing) o.timer += dt;   // yoldaşı gələnə qədər oyun vaxtı saymır
         if (o.timer <= 0) goBack(o);
     }
     o.person.cup.visible = o.activity === 'coffee' && o.mode === 'act' || performance.now() < o.cupUntil;
     o.person.pad.visible = o.activity === 'ps' && o.mode === 'act';
+    if (o.mode === 'desk' && o.partner) o.partner = null;
 
     const busy = a.status === 'busy' && o.mode === 'desk';
     o.person.head.position.y = 1.85 + (busy ? Math.sin(t * 6 + o.phase) * 0.025 : Math.sin(t * 1.2 + o.phase) * 0.01);
@@ -655,7 +690,7 @@ async function poll(first = false) {
     } catch (e) { console.warn('ofis vəziyyəti alınmadı', e); }
 }
 poll(true);
-setInterval(poll, 20000);
+setInterval(poll, 8000);   // tapşırıq gələn kimi agent tez masasına qayıtsın
 
 // ───────────────────────── Düymələr ─────────────────────────
 const fsBtn = document.getElementById('btn-fullscreen');
@@ -691,11 +726,11 @@ renderer.setAnimationLoop(() => {
     agentObjs.forEach(o => updateAgent(o, dt, t));
 
     // fəaliyyət obyektləri
-    const players = SPOTS.foos.list.filter(p => p.taken).length;
-    foos.rods.forEach((r, i) => (r.rotation.y = players ? Math.sin(t * 6 + i) * 0.9 : 0));
-    foos.ball.position.x = players >= 2 ? Math.sin(t * 2.3) * 1.05 : 0;
-    foos.ball.position.z = players >= 2 ? Math.sin(t * 3.7) * 0.5 : 0;
-    const gamers = SPOTS.ps.list.some(p => p.taken);
+    const footy = bothPlaying('foos');
+    foos.rods.forEach((r, i) => (r.rotation.y = footy ? Math.sin(t * 6 + i) * 0.9 : 0));
+    foos.ball.position.x = footy ? Math.sin(t * 2.3) * 1.05 : 0;
+    foos.ball.position.z = footy ? Math.sin(t * 3.7) * 0.5 : 0;
+    const gamers = bothPlaying('ps');
     ps.screen.material.emissive.setHSL((t * 0.15) % 1, 0.8, 0.5);
     ps.screen.material.emissiveIntensity = gamers ? 0.9 + Math.sin(t * 7) * 0.2 : 0.05;
     ps.light.intensity = gamers ? 2.5 : 0;
@@ -710,6 +745,8 @@ renderer.setAnimationLoop(() => {
     });
 
     waveFlags(t);
+    const posing = SPOTS.tree.list.some(p => p.taken);
+    treeFlash.intensity = posing && (t % 5) < 0.12 ? 9 : 0;   // şəkil çəkilir — fləş
 
     // qar
     if (snow.visible) {

@@ -15,7 +15,7 @@ class AiAgentSeeder extends Seeder
     {
         $agents = [
             // ── Rəhbərlik ──
-            ['rahim', 'Rahim Süleymanov', 'Founder', 'rehberlik', '#FACC15',
+            ['rahim', 'Rahim', 'Founder', 'rehberlik', '#FACC15',
              'RS-CODE-un qurucusu. Strateji qərarlar, müştərilərlə əsas razılaşmalar, təsdiqlər (rs-tesdiq) və komandanın istiqaməti.',
              ['RS-CODE', 'RS POS', 'Kursometr', 'Dovrun'], []],
             ['rashad', 'Rəşad', 'İcraçı direktor', 'rehberlik', '#F59E0B',
