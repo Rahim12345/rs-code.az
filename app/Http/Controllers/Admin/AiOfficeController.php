@@ -19,9 +19,19 @@ class AiOfficeController extends Controller
     public function tasks(\Illuminate\Http\Request $request)
     {
         $q = AiTask::with('agent:id,name,role,color')->latest('received_at')->latest('id');
-        foreach (['status' => 'status', 'company' => 'company', 'agent' => 'agent_id'] as $param => $col) {
+        foreach (['status' => 'status', 'agent' => 'agent_id'] as $param => $col) {
             if ($v = $request->query($param)) {
                 $q->where($col, $v);
+            }
+        }
+        // company=layihə adı və ya company=client:<şirkət> (şirkətin bütün layihələri)
+        if ($v = (string) $request->query('company')) {
+            if (str_starts_with($v, 'client:')) {
+                $client = substr($v, 7);
+                $group  = collect($this->companyList())->firstWhere('name', $client);
+                $q->whereIn('company', collect($group['projects'] ?? [])->pluck('name')->all() ?: ['__none__']);
+            } else {
+                $q->where('company', $v);
             }
         }
         if ($term = trim((string) $request->query('q'))) {
@@ -62,30 +72,38 @@ class AiOfficeController extends Controller
     }
 
     /**
-     * Bütün şirkət və müəssisələr: agentlərin xidmət etdiyi siyahı + tapşırıqlarda keçənlər.
-     * Hər biri üçün cəmi / açıq / bitən sayı (tapşırığı olmayanlar da 0 ilə görünür).
+     * Şirkət / müəssisə → layihələr (config/ai_clients.php) + hər birinin tapşırıq sayları.
+     * Konfiqdə olmayan tapşırıq şirkətləri "Digər" altında; tapşırığı olmayanlar da 0 ilə görünür.
      */
     private function companyList(): array
     {
-        $names = AiAgent::where('active', true)->get()
-            ->flatMap(fn (AiAgent $a) => $a->companies ?? [])
-            ->reject(fn ($c) => $c === 'Bütün layihələr');
-
         $counts = AiTask::selectRaw("company, count(*) total, sum(status in ('yeni','icrada','gozleyir')) open, sum(status = 'bitdi') done")
             ->groupBy('company')->get()->keyBy('company');
+        $row = fn ($name) => [
+            'name'  => $name,
+            'total' => (int) ($counts[$name]->total ?? 0),
+            'open'  => (int) ($counts[$name]->open ?? 0),
+            'done'  => (int) ($counts[$name]->done ?? 0),
+        ];
 
-        // affidacons.com ↔ AFFIDACONS, rspos.az ↔ RS POS kimi domen təkrarlarını at (tapşırığı yoxdursa)
-        $key   = fn ($s) => preg_replace('/[^a-z0-9]/', '', mb_strtolower(preg_replace('/\.[a-z]{2,4}$/i', '', $s)));
-        $plain = $names->reject(fn ($c) => str_contains($c, '.'))->map($key)->all();
-        $names = $names->reject(fn ($c) => str_contains($c, '.') && in_array($key($c), $plain, true) && !isset($counts[$c]));
+        $groups = [];
+        $mapped = [];
+        foreach (config('ai_clients', []) as $client => $projects) {
+            $groups[$client] = array_map($row, $projects);
+            $mapped = array_merge($mapped, $projects);
+        }
+        $other = $counts->keys()->diff($mapped)->values()->all();
+        if ($other) {
+            $groups['Digər'] = array_map($row, $other);
+        }
 
-        return $names->merge($counts->keys())->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()
-            ->map(fn ($c) => [
-                'name'  => $c,
-                'total' => (int) ($counts[$c]->total ?? 0),
-                'open'  => (int) ($counts[$c]->open ?? 0),
-                'done'  => (int) ($counts[$c]->done ?? 0),
-            ])->all();
+        return collect($groups)->map(fn ($projects, $client) => [
+            'name'     => $client,
+            'total'    => array_sum(array_column($projects, 'total')),
+            'open'     => array_sum(array_column($projects, 'open')),
+            'done'     => array_sum(array_column($projects, 'done')),
+            'projects' => $projects,
+        ])->values()->all();
     }
 
     /** 3D ofis üçün canlı vəziyyət (hər 20 saniyədən bir sorğulanır) */

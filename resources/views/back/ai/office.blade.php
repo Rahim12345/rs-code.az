@@ -73,15 +73,16 @@
 
 <div id="office-wrap">
     <div id="office-canvas"></div>
-    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı</div>
+    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı · <b>T</b>: tapşırıqlar · <b>F</b>: tam ekran</div>
     <div id="office-legend" class="ov">
         <div><span style="color:#f59e0b">●</span> İşləyir</div>
         <div><span style="color:#38bdf8">●</span> Növbədə tapşırıq var</div>
-        <div><span style="color:#22c55e">●</span> Boşdur — istirahət edir</div>
+        <div><span style="color:#22d3ee">●</span> Ekran mavi — yeni texnologiya öyrənir</div>
+        <div><span style="color:#22c55e">●</span> Boşdur — öyrənir və ya fasilədədir</div>
     </div>
     <div id="office-fs-clock" class="ov">🎄 RS-CODE AI · <span id="office-fs-time">—</span></div>
     <div id="office-tools" class="ov">
-        <button type="button" data-open-tasks><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
+        <button type="button" data-open-tasks title="Tapşırıqlar (T)"><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
@@ -338,8 +339,28 @@ const bar = (() => {
     return g;
 })();
 
+const POOL = { x: 21, z: 15 };
+const pool = (() => {
+    const g = new THREE.Group(); g.position.set(POOL.x, 0, POOL.z); scene.add(g);
+    add(new THREE.BoxGeometry(3.4, 0.3, 1.9), mat(0x5b3a1e, { roughness: 0.45 }), 0, 0.85, 0, g);          // çərçivə
+    add(new THREE.BoxGeometry(3.0, 0.06, 1.5), mat(0x0f766e, { roughness: 0.95 }), 0, 1.01, 0, g);         // mahud
+    [[-1.4, -0.75], [1.4, -0.75], [-1.4, 0.75], [1.4, 0.75]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.2, 0.75, 0.2), mat(0x3f2a14), x, 0.38, z, g));
+    [[-1.5, -0.75], [0, -0.8], [1.5, -0.75], [-1.5, 0.75], [0, 0.8], [1.5, 0.75]].forEach(([x, z]) => add(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 12), mat(0x020617), x, 1.04, z, g));
+    const cols = [0xffffff, 0xfacc15, 0x2563eb, 0xdc2626, 0x7c3aed, 0xf97316, 0x16a34a, 0x111827];
+    const balls = cols.map((c, i) => {
+        const b = add(new THREE.SphereGeometry(0.075, 12, 10), mat(c, { roughness: 0.25 }), -0.2 + (i % 4) * 0.17, 1.12, -0.25 + Math.floor(i / 4) * 0.2, g);
+        b.userData = { home: b.position.clone(), ph: i * 1.3, r: 0.25 + (i % 3) * 0.18 };
+        return b;
+    });
+    add(new THREE.BoxGeometry(1.2, 0.05, 0.35), glow(0xfef3c7, 0.8), 0, 2.9, 0, g);                         // üstündəki lampa
+    const light = new THREE.PointLight(0xfff1c1, 0, 4); light.position.set(0, 2.6, 0); g.add(light);
+    return { balls, light };
+})();
+
 // fəaliyyət yerləri
 const SPOTS = {
+    pool:   { label: '🎱 Bilyard oynayır', walk: 'Bilyard oynamağa gedir', stand: true, list: [
+        { x: POOL.x - 2.2, z: POOL.z, ry: Math.PI / 2 }, { x: POOL.x + 2.2, z: POOL.z, ry: -Math.PI / 2 }] },
     foos:   { label: '⚽ Stolüstü futbol', walk: 'Stolüstü futbola gedir', stand: true, list: [
         { x: FOOS.x - 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x + 0.6, z: FOOS.z + 1.15, ry: Math.PI },
         { x: FOOS.x + 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x - 0.6, z: FOOS.z + 1.15, ry: Math.PI }] },
@@ -394,7 +415,8 @@ function makePerson(color, founder) {
     }
     const cup = add(new THREE.CylinderGeometry(0.07, 0.06, 0.15, 10), mat(0xffffff), 0.32, 1.2, 0.22, g); cup.visible = false;
     const pad = add(new THREE.BoxGeometry(0.32, 0.05, 0.16), mat(0x1e293b), 0, 1.2, 0.33, g); pad.visible = false;
-    return { group: g, head, body, cup, pad };
+    const cue = add(new THREE.CylinderGeometry(0.02, 0.035, 1.6, 8), mat(0xd6a76c), 0.18, 1.15, 0.55, g); cue.rotation.x = Math.PI / 2.3; cue.visible = false;
+    return { group: g, head, body, cup, pad, cue };
 }
 
 // ───────────────────────── Agentlər ─────────────────────────
@@ -442,7 +464,7 @@ function buildOffice(agents) {
 
             agentObjs.set(a.id, {
                 data: a, founder, station, pc, person, el, seat,
-                mode: 'desk', path: [], spot: null, activity: null, timer: 3 + Math.random() * 10,
+                mode: 'desk', path: [], spot: null, activity: null, learning: null, timer: 2 + Math.random() * 8,
                 phase: Math.random() * 6, cupUntil: 0,
             });
         });
@@ -472,15 +494,17 @@ function routeTo(o, target) {
     }
     o.path = pts;
 }
-const PAIR = { foos: true, ps: true };          // iki nəfərlik oyunlar
+const PAIR = { foos: true, ps: true, pool: true };          // iki nəfərlik oyunlar
 function isFreeAtDesk(x) { return x.mode === 'desk' && x.data.status === 'idle' && !x.partner; }
 function sendTo(o, kind, spot, playFor) {
+    stopLearning(o);
     spot.taken = o.data.id; o.spot = spot; o.activity = kind; o.playFor = playFor;
     routeTo(o, spot); o.mode = 'walk-out';
     setRoleText(o, '🚶 ' + SPOTS[kind].walk);
 }
 function startActivity(o) {
-    const kinds = ['coffee', 'foos', 'ps', 'tree', 'coffee', 'foos'];
+    stopLearning(o);
+    const kinds = ['coffee', 'foos', 'ps', 'pool', 'tree', 'pool'];
     let kind = kinds[Math.floor(Math.random() * kinds.length)];
     const playFor = 30 + Math.random() * 35;
     if (PAIR[kind]) {
@@ -489,7 +513,7 @@ function startActivity(o) {
         if (spots.length >= 2 && partners.length) {
             // oyun yerləri cüt-cüt: futbolda üz-üzə (0↔1, 2↔3), PS-də yan-yana
             const pairIdx = SPOTS[kind].list.indexOf(spots[0]);
-            const mate = kind === 'foos' ? SPOTS[kind].list[pairIdx ^ 1] : spots[1];
+            const mate = (kind === 'foos' || kind === 'pool') ? SPOTS[kind].list[pairIdx ^ 1] : spots[1];
             const s1 = spots[0], s2 = mate && !mate.taken ? mate : spots[1];
             const p = partners[Math.floor(Math.random() * partners.length)];
             o.partner = p; p.partner = o;
@@ -507,7 +531,7 @@ function goBack(o, urgent = false) {
     o.partner = null;
     if (o.spot) { o.spot.taken = null; o.spot = null; }
     if (o.activity === 'coffee') o.cupUntil = performance.now() + 40000;
-    o.activity = null; routeTo(o, 'desk'); o.mode = 'walk-back';
+    o.activity = null; o.person.body.rotation.x = 0; routeTo(o, 'desk'); o.mode = 'walk-back';
     setRoleText(o, urgent ? '🏃 Tapşırığa tələsir' : '🚶 Masasına qayıdır');
     if (p && p.partner === o) { p.partner = null; if (p.mode === 'act' || p.mode === 'walk-out') goBack(p); }
 }
@@ -517,6 +541,35 @@ const bothPlaying = kind => {
 };
 function setRoleText(o, txt) { o.el.querySelector('.role').textContent = txt || o.data.role; }
 
+// Boş vaxtda ixtisasa uyğun yeni texnologiyalar öyrənirlər
+const LEARN = {
+    rahim:  ['AI agent strategiyası', 'SaaS qiymət modelləri', 'Komanda idarəçiliyi'],
+    rashad: ['Claude agentləri ilə avtomatlaşdırma', 'Layihə prioritetləşdirmə', 'OKR planlama'],
+    aysel:  ['Məhsul analitikası', 'Roadmap planlama', 'İstifadəçi araşdırması'],
+    destek: ['Laravel 13 yenilikləri', 'Müştəri ünsiyyəti', 'Filament 4', 'MySQL optimallaşdırma', 'Livewire 4'],
+    mehsul: ['E-kassa inteqrasiyası', 'Fiskal printerlər', 'WhatsApp Cloud API', 'Meta Graph API', 'Laravel Reverb'],
+    marketinq: ['Google AI Mode SEO', 'Schema.org yenilikləri', 'Meta Ads Advantage+', 'Reels trendləri', 'Core Web Vitals'],
+    texniki: ['Three.js', 'Tailwind 4', 'Docker və Kubernetes', 'Cloudflare Workers', 'Figma AI', 'Rust əsasları'],
+};
+function learnTopic(o) {
+    const list = LEARN[o.data.slug] ?? LEARN[o.data.department] ?? LEARN.texniki;
+    return list[Math.floor(Math.random() * list.length)];
+}
+const LEARN_COLOR = new THREE.Color(0x22d3ee);
+function startLearning(o) {
+    o.learning = learnTopic(o);
+    o.timer = 35 + Math.random() * 40;
+    setRoleText(o, '📚 Öyrənir: ' + o.learning);
+    [o.pc, o.pc.extra].filter(Boolean).forEach(pc => { pc.screenMat.emissive.copy(LEARN_COLOR); pc.screenMat.emissiveIntensity = 0.7; pc.light.color.copy(LEARN_COLOR); pc.light.intensity = 1.2; });
+}
+function stopLearning(o) {
+    if (!o.learning) return;
+    o.learning = null;
+    const c = new THREE.Color(o.data.color);
+    [o.pc, o.pc.extra].filter(Boolean).forEach(pc => { pc.screenMat.emissive.copy(c); pc.light.color.copy(c); });
+    applyState([o.data]);
+}
+
 function updateAgent(o, dt, t) {
     const g = o.person.group, a = o.data;
     const wantsDesk = a.status !== 'idle';
@@ -525,9 +578,15 @@ function updateAgent(o, dt, t) {
 
     if (o.mode === 'desk') {
         g.position.lerp(o.seat, 0.2); g.rotation.y = 0;
-        if (!wantsDesk) {
+        if (wantsDesk) stopLearning(o);
+        else {
             o.timer -= dt;
-            if (o.timer <= 0) { o.timer = 8 + Math.random() * 14; if (Math.random() < 0.55) startActivity(o); }
+            if (o.timer <= 0) {
+                stopLearning(o);
+                // çox vaxt masada öyrənir, arabir fasilə verir (gəzinti az olsun)
+                if (Math.random() < 0.2) startActivity(o); else startLearning(o);
+            }
+            if (o.learning) o.person.head.rotation.x = 0.12 + Math.sin(t * 0.8 + o.phase) * 0.04;
         }
     } else if (o.mode === 'walk-out' || o.mode === 'walk-back') {
         const next = o.path[0];
@@ -548,11 +607,14 @@ function updateAgent(o, dt, t) {
         const playing = PAIR[o.activity] && o.partner && o.partner.mode === 'act';
         if (o.activity === 'foos' && playing) g.position.x = o.spot.x + Math.sin(t * 3 + o.phase) * 0.15;
         if (o.activity === 'ps' && playing) o.person.head.rotation.x = Math.sin(t * 5 + o.phase) * 0.06;
+        if (o.activity === 'pool' && playing) { o.person.body.rotation.x = Math.max(0, Math.sin(t * 0.9 + o.phase)) * 0.35; o.person.cue.position.z = 0.55 + Math.max(0, Math.sin(t * 6 + o.phase)) * 0.15; }
+        else o.person.body.rotation.x = 0;
         if (PAIR[o.activity] && !playing) o.timer += dt;   // yoldaşı gələnə qədər oyun vaxtı saymır
         if (o.timer <= 0) goBack(o);
     }
     o.person.cup.visible = o.activity === 'coffee' && o.mode === 'act' || performance.now() < o.cupUntil;
     o.person.pad.visible = o.activity === 'ps' && o.mode === 'act';
+    o.person.cue.visible = o.activity === 'pool' && (o.mode === 'act' || o.mode === 'walk-out');
     if (o.mode === 'desk' && o.partner) o.partner = null;
 
     const busy = a.status === 'busy' && o.mode === 'desk';
@@ -567,7 +629,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 function showPanel(id) {
     const o = agentObjs.get(id); if (!o) return;
     const a = o.data;
-    const idleTxt = o.activity && o.mode === 'act' ? SPOTS[o.activity].label : 'Boşdur';
+    const idleTxt = o.activity && o.mode === 'act' ? SPOTS[o.activity].label : o.learning ? '📚 Öyrənir: ' + o.learning : 'Boşdur';
     const st = { busy: ['İşləyir', '#f59e0b'], queued: ['Növbədə tapşırıq var', '#38bdf8'], idle: [idleTxt, '#22c55e'] }[a.status];
     panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
@@ -616,10 +678,33 @@ async function loadTasks() {
     if (!tMeta) {
         const sSel = document.getElementById('t-status'), cSel = document.getElementById('t-company');
         Object.entries(j.statuses).forEach(([k, v]) => sSel.add(new Option(v, k)));
-        j.companies.forEach(c => { const op = new Option(c.name, c.name); op.dataset.total = c.total; op.dataset.done = c.done; cSel.add(op); });
-        const fmt = o => o.id ? window.jQuery(`<span>${esc(o.text)}<span class="cnt">${o.element.dataset.done}/${o.element.dataset.total}</span></span>`) : o.text;
+        // Şirkət → layihələr (optgroup); "client:<ad>" = şirkətin bütün layihələri
+        j.companies.forEach(c => {
+            const grp = document.createElement('optgroup'); grp.label = c.name;
+            const all = new Option(c.projects.length > 1 ? `Bütün layihələr — ${c.name}` : c.name, 'client:' + c.name);
+            Object.assign(all.dataset, { total: c.total, done: c.done, client: '1' }); grp.appendChild(all);
+            if (c.projects.length > 1) c.projects.forEach(p => {
+                const op = new Option(p.name, p.name); Object.assign(op.dataset, { total: p.total, done: p.done }); grp.appendChild(op);
+            });
+            cSel.appendChild(grp);
+        });
+        const fmt = o => {
+            if (!o.id || !o.element) return o.text;
+            const d = o.element.dataset;
+            return window.jQuery(`<span style="${d.client ? 'font-weight:600' : 'padding-left:10px'}">${esc(o.text)}<span class="cnt">${d.done}/${d.total}</span></span>`);
+        };
+        const matcher = (params, data) => {   // axtarış həm şirkət, həm layihə adında
+            if (!params.term) return data;
+            const term = params.term.toLocaleLowerCase('az');
+            if (data.children) {
+                if (data.text.toLocaleLowerCase('az').includes(term)) return data;
+                const kids = data.children.filter(ch => ch.text.toLocaleLowerCase('az').includes(term));
+                return kids.length ? Object.assign({}, data, { children: kids }) : null;
+            }
+            return data.text.toLocaleLowerCase('az').includes(term) ? data : null;
+        };
         const $c = window.jQuery(cSel).select2({
-            placeholder: 'Bütün şirkətlər', allowClear: true, width: '100%',
+            placeholder: 'Bütün şirkətlər', allowClear: true, width: '100%', matcher,
             dropdownParent: window.jQuery(drawer), templateResult: fmt,
             language: { noResults: () => 'Tapılmadı', searching: () => 'Axtarılır…' },
         });
@@ -627,7 +712,7 @@ async function loadTasks() {
         tMeta = true;
     }
     document.getElementById('t-chips').innerHTML = j.companies.map(c =>
-        `<span class="t-chip ${c.total ? '' : 'zero'} ${tf.company === c.name ? 'on' : ''}" data-company="${esc(c.name)}" title="Açıq: ${c.open} · Bitən: ${c.done}">${esc(c.name)}<b>${c.done}/${c.total}</b></span>`).join('');
+        `<span class="t-chip ${c.total ? '' : 'zero'} ${tf.company === 'client:' + c.name ? 'on' : ''}" data-company="client:${esc(c.name)}" title="${esc(c.projects.map(p => p.name).join(', '))} · Açıq: ${c.open} · Bitən: ${c.done}">${esc(c.name)}<b>${c.done}/${c.total}</b></span>`).join('');
     document.getElementById('t-stats').innerHTML = `<div><b>${j.stats.total}</b><span>Cəmi</span></div><div><b>${j.stats.open}</b><span>Açıq</span></div><div><b>${j.stats.today}</b><span>Bu gün</span></div><div><b>${esc(j.stats.avg)}</b><span>Orta müddət</span></div>`;
     tList.innerHTML = j.tasks.length ? j.tasks.map(t => `
         <div class="t-card" data-id="${t.id}">
@@ -690,7 +775,8 @@ function applyState(agents) {
         const o = agentObjs.get(a.id); if (!o) return;
         o.data = a;
         o.el.querySelector('.dot').className = 'dot ' + a.status;
-        if (o.mode === 'desk') setRoleText(o, null);
+        if (o.mode === 'desk' && !o.learning) setRoleText(o, null);
+        if (o.learning && a.status === 'idle') return;
         const on = a.status === 'busy' ? 1.1 : a.status === 'queued' ? 0.5 : 0.12;
         [o.pc, o.pc.extra].filter(Boolean).forEach(pc => { pc.screenMat.emissiveIntensity = on; pc.light.intensity = a.status === 'busy' ? 2.2 : a.status === 'queued' ? 0.8 : 0; });
     });
@@ -720,6 +806,7 @@ document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea, select')) return;
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'Escape') closeTasks();
+    if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
 });
 const rotBtn = document.getElementById('btn-rotate');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
@@ -745,6 +832,13 @@ renderer.setAnimationLoop(() => {
     foos.rods.forEach((r, i) => (r.rotation.y = footy ? Math.sin(t * 6 + i) * 0.9 : 0));
     foos.ball.position.x = footy ? Math.sin(t * 2.3) * 1.05 : 0;
     foos.ball.position.z = footy ? Math.sin(t * 3.7) * 0.5 : 0;
+    const billiard = bothPlaying('pool');
+    pool.light.intensity = billiard ? 2.2 : 0.4;
+    pool.balls.forEach(b => {
+        const u = b.userData;
+        if (billiard) { b.position.x = THREE.MathUtils.clamp(u.home.x + Math.sin(t * 0.7 + u.ph) * u.r * 1.6, -1.35, 1.35); b.position.z = THREE.MathUtils.clamp(u.home.z + Math.cos(t * 0.9 + u.ph) * u.r * 0.7, -0.62, 0.62); }
+        else b.position.lerp(u.home, 0.05);
+    });
     const gamers = bothPlaying('ps');
     ps.screen.material.emissive.setHSL((t * 0.15) % 1, 0.8, 0.5);
     ps.screen.material.emissiveIntensity = gamers ? 0.9 + Math.sin(t * 7) * 0.2 : 0.05;
