@@ -201,8 +201,7 @@ function addLabel(html, x, y, z, cls = 'dept-label') {
     const el = document.createElement('div'); el.className = cls; el.innerHTML = html;
     const o = new CSS2DObject(el); o.position.set(x, y, z); scene.add(o); return o;
 }
-addLabel('RS-CODE AI', 0, 3.4, -D / 2 + 0.3, 'dept-label').element.style.cssText = 'font-size:22px;color:#34d399;letter-spacing:.2em';
-addLabel('🎄 Yeni iliniz mübarək — 2027! 🎄', 0, 2.4, -D / 2 + 0.3, 'ny-sign');
+addLabel('🎄 Yeni iliniz mübarək — 2027! 🎄', 0, 4.9, -D / 2 + 0.3, 'ny-sign');
 
 // ───────────────────────── Yeni il bəzəyi ─────────────────────────
 const blinkers = [];   // {mesh, phase, speed}
@@ -242,6 +241,108 @@ const TREE = { x: 0, z: 13.2 };
         const b = add(new THREE.BoxGeometry(s, s, s), mat(c, { roughness: 0.5 }), x, s / 2, z, g);
         add(new THREE.BoxGeometry(s + 0.02, s + 0.02, 0.1), mat(0xfde68a), 0, 0, 0, b);
         add(new THREE.BoxGeometry(0.1, s + 0.02, s + 0.02), mat(0xfde68a), 0, 0, 0, b);
+    });
+})();
+
+// ───────────────────────── Rəhbərlik divarı: şirkət adı, gerb, möhür, sənədlər ─────────────────────────
+function canvasTex(w, h, draw) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function plane(tex, w, h, x, y, z, parent) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 }));
+    m.position.set(x, y, z); parent.add(m); return m;
+}
+function frame(w, h, x, y, z, parent, color = 0xb8860b) {
+    const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+    const fm = mat(color, { metalness: 0.6, roughness: 0.35 }), t = 0.07;
+    [[0, h / 2, w + t, t], [0, -h / 2, w + t, t], [-w / 2, 0, t, h], [w / 2, 0, t, h]].forEach(([fx, fy, fw, fh]) => add(new THREE.BoxGeometry(fw, fh, 0.06), fm, fx, fy, 0, g));
+    return g;
+}
+const WALL_Z = -17.2;
+(function leaderWall() {
+    const g = new THREE.Group(); g.position.set(-1.7, 0, WALL_Z); scene.add(g);
+    add(new THREE.BoxGeometry(17, 3.9, 0.25), mat(0x3b2412, { roughness: 0.55 }), 0, 1.95, 0, g);          // qoz paneli
+    add(new THREE.BoxGeometry(17.2, 0.12, 0.32), mat(0xb8860b, { metalness: .6, roughness: .3 }), 0, 3.95, 0, g);
+    add(new THREE.BoxGeometry(17.2, 0.12, 0.32), mat(0xb8860b, { metalness: .6, roughness: .3 }), 0, 0.06, 0, g);
+    const front = 0.14;
+
+    // şirkət adı lövhəsi
+    const nameTex = canvasTex(1400, 260, (c, w, h) => {
+        const gr = c.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#7a5a16'); gr.addColorStop(.5, '#e9c46a'); gr.addColorStop(1, '#7a5a16');
+        c.fillStyle = '#14100a'; c.fillRect(0, 0, w, h);
+        c.strokeStyle = gr; c.lineWidth = 8; c.strokeRect(10, 10, w - 20, h - 20);
+        c.fillStyle = gr; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = '800 112px Montserrat, Arial, sans-serif'; c.fillText('RS-CODE MMC', w / 2, h / 2 - 28);
+        c.font = '600 40px Montserrat, Arial, sans-serif'; c.fillText('Biznesiniz üçün rəqəmsal həllər', w / 2, h / 2 + 62);
+    });
+    plane(nameTex, 5.4, 1.0, 0, 3.15, front, g);
+
+    // Azərbaycan Respublikasının Dövlət gerbi (sadələşdirilmiş təsvir)
+    const gerbTex = canvasTex(600, 600, (c, w, h) => {
+        const cx = w / 2, cy = h / 2;
+        c.clearRect(0, 0, w, h);
+        // palıd və sünbül çələngi
+        for (let side of [-1, 1]) for (let i = 0; i < 9; i++) {
+            const a = Math.PI / 2 + side * (0.35 + i * 0.27), r = 255;
+            c.save(); c.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.rotate(a + side * 0.6);
+            c.fillStyle = side < 0 ? '#c8a23a' : '#2e7d32'; c.beginPath(); c.ellipse(0, 0, 30, 13, 0, 0, Math.PI * 2); c.fill(); c.restore();
+        }
+        // üçrəngli halqa
+        [['#00B5E2', 225], ['#EF3340', 200], ['#509E2F', 175]].forEach(([col, r]) => { c.fillStyle = col; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill(); });
+        // səkkizguşəli ulduz
+        c.fillStyle = '#ffffff'; c.beginPath();
+        for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, rr = i % 2 ? 105 : 160; c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+        c.closePath(); c.fill();
+        // od
+        c.fillStyle = '#EF3340'; c.beginPath(); c.moveTo(cx, cy - 75);
+        c.bezierCurveTo(cx + 55, cy - 20, cx + 40, cy + 45, cx, cy + 55); c.bezierCurveTo(cx - 40, cy + 45, cx - 55, cy - 20, cx, cy - 75); c.fill();
+        c.fillStyle = '#f59e0b'; c.beginPath(); c.moveTo(cx, cy - 30);
+        c.bezierCurveTo(cx + 25, cy, cx + 18, cy + 35, cx, cy + 42); c.bezierCurveTo(cx - 18, cy + 35, cx - 25, cy, cx, cy - 30); c.fill();
+        c.strokeStyle = '#c8a23a'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 228, 0, Math.PI * 2); c.stroke();
+    });
+    const gerb = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ map: gerbTex, transparent: true, roughness: 0.5 }));
+    gerb.position.set(-5.6, 2.35, front); g.add(gerb);
+
+    // şirkət möhürü (loqo)
+    const sealTex = canvasTex(600, 600, (c, w, h) => {
+        const cx = w / 2, cy = h / 2;
+        c.fillStyle = '#0B3B2E'; c.beginPath(); c.arc(cx, cy, 290, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#D9E4DF'; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, 262, 0, Math.PI * 2); c.stroke();
+        c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, 196, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = '#fff'; c.font = '800 150px Montserrat, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('RS', cx, cy - 18);
+        c.fillStyle = '#34D399'; c.fillRect(cx - 70, cy + 52, 140, 7);
+        c.fillStyle = '#D9E4DF'; c.font = '600 40px Montserrat, Arial, sans-serif'; c.fillText('C O D E', cx, cy + 105);
+        c.font = '700 30px Montserrat, Arial, sans-serif';
+        const txt = 'RS CODE · SOFTWARE DEVELOPMENT · WEB · MOBILE · POS · LMS · CRM · ';
+        for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + (i / txt.length) * Math.PI * 2; c.save(); c.translate(cx + Math.cos(a) * 228, cy + Math.sin(a) * 228); c.rotate(a + Math.PI / 2); c.fillText(txt[i], 0, 0); c.restore(); }
+    });
+    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), new THREE.MeshStandardMaterial({ map: sealTex, roughness: 0.5 }));
+    seal.position.set(2.0, 2.35, front); g.add(seal);
+
+    // çərçivəli şirkət sənədləri
+    const docs = [
+        ['Dövlət qeydiyyatı', 'haqqında şəhadətnamə'],
+        ['Vergi ödəyicisinin', 'uçota alınması'],
+        ['Proqram təminatı', 'sahəsində fəaliyyət'],
+        ['Tərəfdaşlıq', 'sertifikatı'],
+    ];
+    docs.forEach(([t1, t2], i) => {
+        const tex = canvasTex(420, 560, (c, w, h) => {
+            c.fillStyle = '#fbf8ef'; c.fillRect(0, 0, w, h);
+            c.strokeStyle = '#b8860b'; c.lineWidth = 6; c.strokeRect(18, 18, w - 36, h - 36);
+            c.lineWidth = 2; c.strokeRect(30, 30, w - 60, h - 60);
+            c.fillStyle = '#0B3B2E'; c.textAlign = 'center';
+            c.font = '700 26px Montserrat, Arial, sans-serif'; c.fillText('RS-CODE MMC', w / 2, 90);
+            c.fillStyle = '#7a5a16'; c.font = '700 30px Georgia, serif'; c.fillText(t1, w / 2, 190); c.fillText(t2, w / 2, 232);
+            c.fillStyle = '#9ca3af'; for (let k = 0; k < 6; k++) c.fillRect(70, 290 + k * 26, w - 140, 6);
+            c.fillStyle = '#0B3B2E'; c.beginPath(); c.arc(w - 110, h - 110, 46, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#fff'; c.font = '800 34px Montserrat, Arial'; c.fillText('RS', w - 110, h - 98);
+        });
+        const x = 4.0 + (i % 2) * 1.35, y = 2.75 - Math.floor(i / 2) * 1.55;
+        plane(tex, 1.0, 1.33, x, y, front + 0.02, g);
+        frame(1.0, 1.33, x, y, front + 0.03, g);
     });
 })();
 
@@ -288,8 +389,8 @@ function makeFlag(tex, x, z) {
     cloth.position.set(FLAG_W / 2 + 0.07, 5.3, 0); cloth.castShadow = true; g.add(cloth);
     flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3 });
 }
-makeFlag(AZ_FLAG, -8.2, -15.4);
-makeFlag(RS_FLAG, 4.8, -15.4);
+makeFlag(AZ_FLAG, -9.0, -16.3);
+makeFlag(RS_FLAG, 5.6, -16.3);
 function waveFlags(t) {
     flags.forEach(f => {
         const p = f.geo.attributes.position.array;
@@ -474,6 +575,27 @@ function buildOffice(agents) {
             const desk = makeDesk(founder); desk.position.z = 0.55; station.add(desk);
             const pc = makeComputer(a.color); pc.group.position.z = 0.75; pc.group.rotation.y = Math.PI; station.add(pc.group);
             if (founder) { const pc2 = makeComputer(a.color); pc2.group.position.set(0.95, 0, 0.8); pc2.group.rotation.y = Math.PI * 0.85; station.add(pc2.group); pc.extra = pc2; }
+            if (founder) {   // rəhbər dəsti
+                const set = new THREE.Group(); set.position.set(0, 0.84, 0.55); station.add(set);
+                const plateTex = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#14100a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e9c46a'; c.textAlign = 'center'; c.font = '800 52px Montserrat, Arial'; c.fillText('Rahim', w / 2, 58); c.font = '600 30px Montserrat, Arial'; c.fillText('Founder · RS-CODE', w / 2, 104); });
+                const plate = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.06), [mat(0x14100a), mat(0x14100a), mat(0x14100a), mat(0x14100a), new THREE.MeshStandardMaterial({ map: plateTex }), mat(0x14100a)]);
+                plate.position.set(0.35, 0.08, 0.55); plate.rotation.y = Math.PI; plate.rotation.x = -0.25; set.add(plate);
+                add(new THREE.CylinderGeometry(0.07, 0.08, 0.16, 16), mat(0x1c1917, { metalness: .5 }), -0.95, 0.08, 0.2, set);       // qələmdan
+                [-0.02, 0.03, 0.0].forEach((dx, k) => add(new THREE.CylinderGeometry(0.008, 0.008, 0.24), mat([0xe9c46a, 0x111827, 0x7f1d1d][k]), -0.95 + dx, 0.2, 0.2 + dx, set));
+                add(new THREE.BoxGeometry(0.42, 0.04, 0.3), mat(0x7f1d1d, { roughness: .6 }), 0.95, 0.02, 0.15, set);              // sənəd qovluğu
+                add(new THREE.BoxGeometry(0.36, 0.012, 0.26), mat(0xf8fafc), 0.95, 0.05, 0.15, set);
+                const lamp = new THREE.Group(); lamp.position.set(-1.25, 0, -0.1); set.add(lamp);                                   // stolüstü lampa
+                add(new THREE.CylinderGeometry(0.1, 0.12, 0.03, 16), mat(0xb8860b, { metalness: .7 }), 0, 0.015, 0, lamp);
+                add(new THREE.CylinderGeometry(0.012, 0.012, 0.42), mat(0xb8860b, { metalness: .7 }), 0, 0.22, 0, lamp);
+                add(new THREE.CylinderGeometry(0.06, 0.16, 0.14, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x14532d, side: THREE.DoubleSide }), 0, 0.45, 0, lamp);
+                const bulb = new THREE.PointLight(0xffe7a8, 1.2, 2.2); bulb.position.set(0, 0.38, 0); lamp.add(bulb);
+                [[AZ_FLAG, -0.62], [RS_FLAG, -0.48]].forEach(([tx, fx]) => {                                                          // stolüstü bayraqlar
+                    add(new THREE.CylinderGeometry(0.006, 0.006, 0.36), mat(0xd1d5db, { metalness: .8 }), fx, 0.18, 0.45, set);
+                    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide }));
+                    f.position.set(fx + 0.1, 0.31, 0.45); set.add(f);
+                });
+                add(new THREE.CylinderGeometry(0.09, 0.11, 0.025, 16), mat(0x1c1917), -0.55, 0.012, 0.45, set);
+            }
             const chair = makeChair(founder); chair.position.z = -0.35; station.add(chair);
 
             const person = makePerson(a.color, founder);
@@ -954,7 +1076,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'Escape') closeTasks();
     if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
-    if (e.key === 'm' || e.key === 'M') toggleMusic();
+    if (e.key === 'm' || e.key === 'M') { toggleMusic(); saveMusic(); }
 });
 const rotBtn = document.getElementById('btn-rotate');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
@@ -1027,8 +1149,27 @@ function toggleMusic() {
     btn.innerHTML = musicOn ? '<i class="fa-solid fa-volume-high"></i> Lo-fi' : '<i class="fa-solid fa-music"></i> Musiqi';
     document.getElementById('music-vol').style.display = musicOn ? 'inline-block' : 'none';
 }
-document.getElementById('btn-music').addEventListener('click', toggleMusic);
-document.getElementById('music-vol').addEventListener('input', e => { if (master) master.gain.value = (+e.target.value / 100) * 0.9; });
+const MUSIC_KEY = 'rs-office-music';
+function saveMusic() { try { localStorage.setItem(MUSIC_KEY, JSON.stringify({ on: musicOn, vol: +document.getElementById('music-vol').value })); } catch (e) {} }
+document.getElementById('btn-music').addEventListener('click', () => { toggleMusic(); saveMusic(); });
+document.getElementById('music-vol').addEventListener('input', e => { if (master) master.gain.value = (+e.target.value / 100) * 0.9; saveMusic(); });
+(function restoreMusic() {
+    let st = null; try { st = JSON.parse(localStorage.getItem(MUSIC_KEY) || 'null'); } catch (e) {}
+    if (!st) return;
+    if (typeof st.vol === 'number') document.getElementById('music-vol').value = st.vol;
+    if (!st.on) return;
+    // brauzer səsi yalnız istifadəçi toxunandan sonra buraxır — ilk klik/düymədə avtomatik davam edir
+    const btn = document.getElementById('btn-music');
+    btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Lo-fi (davam üçün klik)'; btn.classList.add('on');
+    document.getElementById('music-vol').style.display = 'inline-block';
+    const resume = ev => {
+        if (ev && ev.target && ev.target.closest && ev.target.closest('#btn-music')) return;   // düymənin öz klikinə qarışma
+        if (!musicOn) { toggleMusic(); saveMusic(); }
+        window.removeEventListener('pointerdown', resume, true); window.removeEventListener('keydown', resume, true);
+    };
+    window.addEventListener('pointerdown', resume, true); window.addEventListener('keydown', resume, true);
+    try { startMusic(); if (AC && AC.state === 'running') { musicOn = true; btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> Lo-fi'; window.removeEventListener('pointerdown', resume, true); window.removeEventListener('keydown', resume, true); } else { stopMusic(); musicOn = false; } } catch (e) {}
+})();
 
 // ───────────────────────── Ölçü və animasiya ─────────────────────────
 function resize() {
