@@ -465,15 +465,19 @@ function makeFlag(tex, x, z) {
     const cres = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 12, 32, Math.PI * 1.4), gold);       // aypara başlıq
     cres.position.set(0, FLAG_POLE + 0.42, 0); cres.rotation.z = Math.PI * 0.8; g.add(cres);
     add(new THREE.SphereGeometry(0.024, 12, 8), gold, 0.035, FLAG_POLE + 0.43, 0, g);
-    const ftx = tex; ftx.anisotropy = 8; ftx.userData = { aspect: tex.image.width / tex.image.height };
-    const geo = new THREE.PlaneGeometry(1, 1, 90, 60); geo.translate(0.5, -0.5, 0);                     // baza: u 0..1 (dirəkdən fly-a), v 0..1 (yuxarıdan aşağı)
-    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ftx, side: THREE.DoubleSide, roughness: 0.7 }));
-    cloth.position.set(0.035, FLAG_POLE + 0.12, 0); cloth.castShadow = true; g.add(cloth);
-    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, Lf: FLAG_H * ftx.userData.aspect });
+    // Bayraq parçası: real fotodan kəsilmiş təsvir (dirəyə tikili, yuxarıda dar, aşağıda geniş sallanan forma)
+    const img = new THREE.TextureLoader().load(tex); img.colorSpace = THREE.SRGBColorSpace; img.anisotropy = 8;
+    const PW = FLAG_LEN * 294 / 1054;
+    const geo = new THREE.PlaneGeometry(PW, FLAG_LEN, 24, 1);
+    const pos = geo.attributes.position;
+    for (let k = 0; k < pos.count; k++) pos.setZ(k, Math.sin((pos.getX(k) / PW + 0.5) * Math.PI) * 0.07);   // yüngül qabarıq parça
+    geo.computeVertexNormals();
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: img, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.75 }));
+    cloth.position.set(PW * (0.5 - 0.44), FLAG_POLE + 0.16 - FLAG_LEN / 2, 0.035); cloth.castShadow = true; g.add(cloth);
 }
-const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.8;   // FLAG_VIS: sallanan hissənin görünən eni                 // FLAG_H: bayrağın eni (dirək boyunca)
-makeFlag(AZ_FLAG, -10.6, -16.4);
-makeFlag(RS_FLAG, 6.0, -16.4);
+const FLAG_POLE = 3.8, FLAG_LEN = 3.0, FLAG_H = 0.9, FLAG_VIS = 0.8;   // FLAG_VIS: sallanan hissənin görünən eni                 // FLAG_H: bayrağın eni (dirək boyunca)
+makeFlag('{{ asset('images/office/flag-az.png') }}', -10.6, -16.4);
+makeFlag('{{ asset('images/office/flag-rs.png') }}', 7.2, -16.4);
 function waveFlags(t) {
     // Rəsmi tədbir bayrağı (foto nümunəsi kimi): eni dirəyə şaquli tikili; üst kənar dirəyin başından çəp aşağı-sağa,
     // alt kənar dirəyə yaxın düşür — yuxarıda dar, aşağıda geniş hamar səth, zolaqlar çəp; külək yoxdur
