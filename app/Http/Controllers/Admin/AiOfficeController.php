@@ -29,9 +29,9 @@ class AiOfficeController extends Controller
             if (str_starts_with($v, 'client:')) {
                 $client = substr($v, 7);
                 $group  = collect($this->companyList())->firstWhere('name', $client);
-                $q->whereIn('company', collect($group['projects'] ?? [])->pluck('name')->all() ?: ['__none__']);
+                $q->whereIn('company', $this->withAliases(collect($group['projects'] ?? [])->pluck('name')->all()) ?: ['__none__']);
             } else {
-                $q->where('company', $v);
+                $q->whereIn('company', $this->withAliases([$v]));
             }
         }
         if ($term = trim((string) $request->query('q'))) {
@@ -77,8 +77,11 @@ class AiOfficeController extends Controller
      */
     private function companyList(): array
     {
+        $aliasOf = $this->aliasMap();   // köhnə ad → əsas ad
         $counts = AiTask::selectRaw("company, count(*) total, sum(status in ('yeni','icrada','gozleyir')) open, sum(status = 'bitdi') done")
-            ->groupBy('company')->get()->keyBy('company');
+            ->groupBy('company')->get()
+            ->groupBy(fn ($r) => $aliasOf[$r->company] ?? $r->company)
+            ->map(fn ($rows) => (object) ['total' => $rows->sum('total'), 'open' => $rows->sum('open'), 'done' => $rows->sum('done')]);
         $row = fn ($name) => [
             'name'  => $name,
             'total' => (int) ($counts[$name]->total ?? 0),
@@ -88,7 +91,7 @@ class AiOfficeController extends Controller
 
         $groups = [];
         $mapped = [];
-        foreach (config('ai_clients', []) as $client => $projects) {
+        foreach (collect(config('ai_clients', []))->except('_aliases') as $client => $projects) {
             $groups[$client] = array_map($row, $projects);
             $mapped = array_merge($mapped, $projects);
         }
@@ -104,6 +107,25 @@ class AiOfficeController extends Controller
             'done'     => array_sum(array_column($projects, 'done')),
             'projects' => $projects,
         ])->values()->all();
+    }
+
+    /** köhnə/alternativ ad → əsas layihə adı */
+    private function aliasMap(): array
+    {
+        $map = [];
+        foreach (config('ai_clients._aliases', []) as $main => $olds) {
+            foreach ($olds as $old) {
+                $map[$old] = $main;
+            }
+        }
+        return $map;
+    }
+
+    /** Layihə adı + onun köhnə adları (filtr üçün) */
+    private function withAliases(array $names): array
+    {
+        $aliases = config('ai_clients._aliases', []);
+        return collect($names)->flatMap(fn ($n) => array_merge([$n], $aliases[$n] ?? []))->unique()->values()->all();
     }
 
     /** 3D ofis üçün canlı vəziyyət (hər 20 saniyədən bir sorğulanır) */

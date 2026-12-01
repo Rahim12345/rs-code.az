@@ -4,7 +4,7 @@
 @push('styles')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
 <style>
-    #office-wrap { position: relative; height: calc(100vh - 150px); min-height: 520px; border-radius: 16px; overflow: hidden; background: #070d1a; }
+    #office-wrap { position: relative; height: calc(100vh - 110px); min-height: 520px; border-radius: 16px; overflow: hidden; background: #070d1a; }
     #office-wrap:fullscreen { height: 100vh; border-radius: 0; }
     #office-canvas { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
     .agent-label { pointer-events: auto; cursor: pointer; transform: translateY(-6px); text-align: center; font-family: Inter, sans-serif; user-select: none; }
@@ -25,8 +25,7 @@
     #office-tools { right: 16px; bottom: 16px; display: flex; gap: 8px; }
     #office-tools button { display: inline-flex; align-items: center; gap: 7px; background: rgba(15,23,42,.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; }
     #office-tools button:hover, #office-tools button.on { background: rgba(79,70,229,.9); border-color: rgba(165,180,252,.6); }
-    #office-fs-clock { display: none; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
-    #office-wrap:fullscreen #office-fs-clock { display: block; }
+    #office-fs-clock { display: block; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
 
     #agent-panel { position: absolute; z-index: 20; top: 16px; right: 16px; width: 320px; max-height: calc(100% - 90px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding: 18px; display: none; }
 
@@ -60,20 +59,9 @@
 @endpush
 
 @section('content')
-<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-    <div>
-        <h1 class="text-xl font-bold text-gray-900">RS-CODE AI — 3D Ofis 🎄</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Şöbələr, agentlər və canlı iş; boş agentlər istirahət edir, tapşırıq gələn kimi masasına qaçır (hər 8 saniyədə yenilənir)</p>
-    </div>
-    <div class="flex items-center gap-3">
-        <span class="text-xs text-gray-400">Yenilənib: <span id="office-time">—</span></span>
-        <button type="button" class="btn-primary" data-open-tasks><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
-    </div>
-</div>
-
 <div id="office-wrap">
     <div id="office-canvas"></div>
-    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı · <b>T</b>: tapşırıqlar · <b>F</b>: tam ekran</div>
+    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı · <b>T</b>: tapşırıqlar · <b>M</b>: musiqi · <b>F</b>: tam ekran</div>
     <div id="office-legend" class="ov">
         <div><span style="color:#f59e0b">●</span> İşləyir</div>
         <div><span style="color:#38bdf8">●</span> Növbədə tapşırıq var</div>
@@ -83,6 +71,8 @@
     <div id="office-fs-clock" class="ov">🎄 RS-CODE AI · <span id="office-fs-time">—</span></div>
     <div id="office-tools" class="ov">
         <button type="button" data-open-tasks title="Tapşırıqlar (T)"><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
+        <button type="button" id="btn-music" title="Musiqi (M)"><i class="fa-solid fa-music"></i> Musiqi</button>
+        <input type="range" id="music-vol" min="0" max="100" value="45" title="Səs" style="width:80px;accent-color:#6366f1;display:none">
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
@@ -684,7 +674,8 @@ async function loadTasks() {
             const all = new Option(c.projects.length > 1 ? `Bütün layihələr — ${c.name}` : c.name, 'client:' + c.name);
             Object.assign(all.dataset, { total: c.total, done: c.done, client: '1' }); grp.appendChild(all);
             if (c.projects.length > 1) c.projects.forEach(p => {
-                const op = new Option(p.name, p.name); Object.assign(op.dataset, { total: p.total, done: p.done }); grp.appendChild(op);
+                const label = (p.name === c.name || p.name === 'Sənan layihələri') ? 'Ümumi (layihə qeyd olunmayıb)' : p.name;
+                const op = new Option(label, p.name); Object.assign(op.dataset, { total: p.total, done: p.done }); grp.appendChild(op);
             });
             cSel.appendChild(grp);
         });
@@ -786,7 +777,6 @@ async function poll(first = false) {
         const json = await (await fetch('/admin/ai-office/state', { headers: { Accept: 'application/json' } })).json();
         if (first) buildOffice(json.agents);
         applyState(json.agents);
-        document.getElementById('office-time').textContent = json.time;
         document.getElementById('office-fs-time').textContent = json.time;
     } catch (e) { console.warn('ofis vəziyyəti alınmadı', e); }
 }
@@ -807,11 +797,81 @@ document.addEventListener('keydown', e => {
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'Escape') closeTasks();
     if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
+    if (e.key === 'm' || e.key === 'M') toggleMusic();
 });
 const rotBtn = document.getElementById('btn-rotate');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
 const snowBtn = document.getElementById('btn-snow');
 snowBtn.addEventListener('click', () => { snow.visible = !snow.visible; snowBtn.classList.toggle('on', snow.visible); });
+
+// ───────────────────────── Musiqi: brauzerdə yaranan orijinal lo-fi (kod yazmaq üçün) ─────────────────────────
+let AC = null, master = null, musicOn = false, musicTimer = null, nextNote = 0, step = 0, delay = null, NOISE = null;
+const BPM = 76, STEP = 60 / BPM / 4;                     // 16-lıq not
+const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+// Am9 – Dm9 – G13 – Cmaj9 (hər biri 2 takt)
+const CHORDS = [[57, 60, 64, 67, 71], [50, 57, 60, 64, 65], [55, 59, 62, 65, 69], [48, 55, 59, 62, 64]];
+const SCALE = [69, 72, 74, 76, 79, 81, 84];               // A minor pentatonik
+function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function pad(chord, t, dur) {
+    chord.forEach((n, i) => {
+        ['triangle', 'sine'].forEach((type, k) => {
+            const o = AC.createOscillator(), g = AC.createGain();
+            o.type = type; o.frequency.value = midi(n); o.detune.value = (k ? 7 : -6) + Math.random() * 4;
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022 - i * 0.002, t + 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+            o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+        });
+    });
+    const b = AC.createOscillator(), bg = AC.createGain();     // bas
+    b.type = 'sine'; b.frequency.value = midi(chord[0] - 12); env(bg, t, 0.02, 0.12, dur * 0.9);
+    b.connect(bg).connect(master); b.start(t); b.stop(t + dur);
+}
+function kick(t) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.18); env(g, t, 0.005, 0.5, 0.28); o.connect(g).connect(master); o.start(t); o.stop(t + 0.35); }
+function snare(t) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 0.7; env(g, t, 0.003, 0.16, 0.16); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 0.22); }
+function hat(t, v) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = 7000; env(g, t, 0.002, v, 0.045); s.connect(f).connect(g).connect(master); s.start(t, Math.random()); s.stop(t + 0.07); }
+function keyNote(t) {
+    const n = SCALE[Math.floor(Math.random() * SCALE.length)], o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.value = midi(n); env(g, t, 0.01, 0.05, 0.9);
+    o.connect(g); g.connect(master); g.connect(delay); o.start(t); o.stop(t + 1);
+}
+function schedule() {
+    while (nextNote < AC.currentTime + 0.12) {
+        const swing = step % 2 ? STEP * 0.18 : 0, t = nextNote + swing, s16 = step % 16, bar = Math.floor(step / 16);
+        if (step % 32 === 0) pad(CHORDS[(bar / 2) % CHORDS.length], t, STEP * 32);
+        if (s16 === 0 || s16 === 10) kick(t);
+        if (s16 === 4 || s16 === 12) snare(t);
+        if (step % 2 === 0) hat(t, s16 % 4 === 0 ? 0.035 : 0.02);
+        if ((s16 === 6 || s16 === 14 || s16 === 3) && Math.random() < 0.45) keyNote(t);
+        nextNote += STEP; step++;
+    }
+}
+function startMusic() {
+    if (!AC) {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+        const nd = NOISE.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+        const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
+        master = AC.createGain(); master.connect(lp).connect(AC.destination);
+        delay = AC.createDelay(); delay.delayTime.value = STEP * 3;
+        const fb = AC.createGain(); fb.gain.value = 0.32; delay.connect(fb).connect(delay); delay.connect(master);
+        // vinil xışıltısı
+        const cb = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate), cd = cb.getChannelData(0);
+        for (let i = 0; i < cd.length; i++) cd[i] = Math.random() < 0.0008 ? (Math.random() * 2 - 1) * 0.6 : (Math.random() * 2 - 1) * 0.012;
+        const crackle = AC.createBufferSource(); crackle.buffer = cb; crackle.loop = true;
+        const cg = AC.createGain(); cg.gain.value = 0.5; crackle.connect(cg).connect(master); crackle.start();
+    }
+    AC.resume(); master.gain.value = (+document.getElementById('music-vol').value / 100) * 0.9;
+    nextNote = AC.currentTime + 0.1; musicTimer = setInterval(schedule, 25); musicOn = true;
+}
+function stopMusic() { clearInterval(musicTimer); musicOn = false; if (AC) AC.suspend(); }
+function toggleMusic() {
+    musicOn ? stopMusic() : startMusic();
+    const btn = document.getElementById('btn-music');
+    btn.classList.toggle('on', musicOn);
+    btn.innerHTML = musicOn ? '<i class="fa-solid fa-volume-high"></i> Lo-fi' : '<i class="fa-solid fa-music"></i> Musiqi';
+    document.getElementById('music-vol').style.display = musicOn ? 'inline-block' : 'none';
+}
+document.getElementById('btn-music').addEventListener('click', toggleMusic);
+document.getElementById('music-vol').addEventListener('input', e => { if (master) master.gain.value = (+e.target.value / 100) * 0.9; });
 
 // ───────────────────────── Ölçü və animasiya ─────────────────────────
 function resize() {
