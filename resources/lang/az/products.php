@@ -11,6 +11,8 @@ return [
     'index_desc'  => 'RS Code məhsulları: RS POS — bulud əsaslı POS və kassa proqramı, Kursometr — müəllimlər üçün dərs idarəetmə platforması, Dovrun — WhatsApp, Instagram və Facebook üçün omnichannel CRM.',
     'index_h1'    => 'Məhsullarımız',
     'index_sub'   => 'Azərbaycan biznesləri, müəllimləri və satış komandaları üçün hazırladığımız hazır proqram həlləri',
+    'cta_title'   => ':name ilə tanış olun',
+    'cta_contact' => 'Sualınız var? Bizə yazın',
     'more'        => 'Ətraflı',
     'items' => [
         'rspos' => [

@@ -11,6 +11,8 @@ return [
     'index_desc'  => 'RS Code products: RS POS — cloud POS and cash register software, Kursometr — class management platform for teachers, Dovrun — omnichannel CRM for WhatsApp, Instagram and Facebook.',
     'index_h1'    => 'Our products',
     'index_sub'   => 'Ready-made software we built for businesses and teachers in Azerbaijan',
+    'cta_title'   => 'Get started with :name',
+    'cta_contact' => 'Questions? Contact us',
     'more'        => 'Learn more',
     'items' => [
         'rspos' => [

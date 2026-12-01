@@ -44,7 +44,7 @@
     </div>
 </section>
 
-<section class="pb-24">
+<section class="pb-4">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         @foreach($products as $pSlug => $p)
         <a href="/mehsullar/{{ $pSlug }}" class="group flex flex-col h-full bg-zinc-900/50 border border-zinc-800/50 rounded-2xl overflow-hidden hover:border-violet-500/30 transition-all duration-300 hover:-translate-y-1">
