@@ -118,7 +118,7 @@
 @section('content')
 <div id="office-wrap">
     <div id="office-canvas"></div>
-    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · <b>P</b>/sağ düymə: pan · təkər: yaxınlaş · <b>T</b> işlər · <b>M</b> musiqi · <b>F</b> tam ekran</div>
+    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · <b>P</b>/sağ düymə: pan · təkər, <b>+</b>/<b>−</b>: yaxınlaş · <b>T</b> işlər · <b>M</b> musiqi · <b>F</b> tam ekran</div>
     <div id="office-legend" class="ov">
         <div><span style="color:#f59e0b">●</span> İşləyir</div>
         <div><span style="color:#38bdf8">●</span> Növbədə tapşırıq var</div>
@@ -130,6 +130,8 @@
         <button type="button" data-open-tasks title="Cari işlər və tapşırıqlar (T)"><i class="fa-solid fa-bolt"></i> Cari işlər</button>
         <button type="button" id="btn-music" title="Musiqi (M)"><i class="fa-solid fa-music"></i> Musiqi</button>
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
+        <button type="button" id="btn-zoom-out" title="Uzaqlaşdır (−)"><i class="fa-solid fa-minus"></i></button>
+        <button type="button" id="btn-zoom-in" title="Yaxınlaşdır (+)"><i class="fa-solid fa-plus"></i></button>
         <button type="button" id="btn-pan" title="Pan: sol düymə ilə çəkib sağa-sola, irəli-geri sürüşdür (P)"><i class="fa-solid fa-hand"></i> Pan</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
@@ -1155,10 +1157,20 @@ document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea, select')) return;
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     if (e.key === 'p' || e.key === 'P') setPan(!panBtn.classList.contains('on'));
+    if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') { e.preventDefault(); zoomBy(0.8); }
+    if (e.key === '-' || e.key === '_' || e.code === 'NumpadSubtract') { e.preventDefault(); zoomBy(1.25); }
     if (e.key === 'Escape') closeTasks();
     if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
     if (e.key === 'm' || e.key === 'M') togglePlay();
 });
+// Yaxınlaşdır / uzaqlaşdır: + / − düymələri (tam ekranda da), ekrandakı düymələr
+function zoomBy(f) {
+    const off = camera.position.clone().sub(controls.target);
+    const d = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
+    camera.position.copy(controls.target).add(off.setLength(d)); controls.update();
+}
+document.getElementById('btn-zoom-in').addEventListener('click', () => zoomBy(0.8));
+document.getElementById('btn-zoom-out').addEventListener('click', () => zoomBy(1.25));
 const panBtn = document.getElementById('btn-pan');
 function setPan(on) {
     controls.mouseButtons.LEFT = on ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
