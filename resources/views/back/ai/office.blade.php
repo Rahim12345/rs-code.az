@@ -477,18 +477,18 @@ const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.62;   // FLAG_VIS: sallanan hi
 makeFlag(AZ_FLAG, -10.6, -16.4);
 makeFlag(RS_FLAG, 6.0, -16.4);
 function waveFlags(t) {
-    // Otaqda külək yoxdur: eni dirəyə tikili, parça dirəkdən dərhal aşağı əyilib şaquli sallanır (zolaqlar şaquli düşür)
+    // Eni dirəyə tikili; parça dirəkdən dərhal aşağı düşüb dirəyin ətrafında hamar konus əmələ gətirir (külək yoxdur)
     flags.forEach(f => {
-        const p = f.geo.attributes.position.array, WV = FLAG_VIS;
+        const p = f.geo.attributes.position.array, SPAN = Math.PI * 1.5, TOT = FLAG_H * 0.25 + f.Lf * 1.15;
         for (let i = 0; i < p.length; i += 3) {
             const u = f.base[i], v = -f.base[i + 1];                                        // u: dirəkdən fly-a, v: eni (dirək boyunca)
-            const d = u * f.Lf, k = Math.min(1, u / 0.14), s = k * k * (3 - 2 * k);           // dirək yanında əyilmə
-            const hx = d, hy = -v * FLAG_H;                                                  // dirəkdəki vəziyyət
-            const gx = 0.05 + (1 - v) * WV * (0.55 + 0.45 * Math.min(1, u * 1.6)), gy = -FLAG_H * 0.25 - d * 1.2;   // sallanmış vəziyyət: yuxarıda yığılıb, aşağıda açılır
-            p[i] = hx + (gx - hx) * s;
-            p[i + 1] = hy + (gy - hy) * s;
-            p[i + 2] = Math.sin(v * Math.PI * 4 + 0.4) * 0.06 * s * (0.5 + 0.5 * u)          // şaquli yumşaq qırışlar
-                     + Math.sin(t * 0.5 + f.phase) * 0.004 * u;                             // demək olar tərpənmir
+            const d = u * f.Lf, k = Math.min(1, u / 0.15), s = k * k * (3 - 2 * k);
+            const depth = FLAG_H * 0.25 + d * 1.15;
+            const r = 0.045 + 0.4 * Math.pow(depth / TOT, 0.9) + Math.sin(v * Math.PI * 5) * 0.008 * (depth / TOT);
+            const th = (0.5 - v) * SPAN + Math.sin(t * 0.5 + f.phase) * 0.01 * u;
+            const cx = Math.sin(th) * r, cy = -depth, cz = Math.cos(th) * r;                // konus üzərində
+            const hx = d, hy = -v * FLAG_H, hz = 0;                                          // dirəyə tikili kənar
+            p[i] = hx + (cx - hx) * s; p[i + 1] = hy + (cy - hy) * s; p[i + 2] = hz + (cz - hz) * s;
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
