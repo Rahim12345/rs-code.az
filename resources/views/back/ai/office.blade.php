@@ -436,34 +436,47 @@ const RS_FLAG = flagTexture((ctx, w, h) => {
     ctx.fillStyle = '#A7F3D0'; ctx.font = '600 26px Montserrat, Arial, sans-serif'; ctx.fillText('Rəqəmsal həllər', 292, h / 2 + 38);
 });
 const flags = [];
-// Otaq bayrağı: döşəmə stendində qısa dirək, bayraq sallanır (qırışlarla), külək yoxdur
-function makeFlag(tex, x, z, dir = 1) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-    const brass = mat(0xc9a227, { metalness: .85, roughness: .3 });
-    add(new THREE.CylinderGeometry(0.32, 0.38, 0.08, 24), mat(0x1f2937, { metalness: .6, roughness: .4 }), 0, 0.04, 0, g);   // ağır oturacaq
-    add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), brass, 0, 0.08, 0, g);
-    add(new THREE.CylinderGeometry(0.035, 0.035, FLAG_POLE, 12), brass, 0, FLAG_POLE / 2 + 0.1, 0, g);                        // dirək
-    add(new THREE.ConeGeometry(0.06, 0.22, 12), brass, 0, FLAG_POLE + 0.25, 0, g);                                            // nizə ucu
-    add(new THREE.SphereGeometry(0.06, 12, 8), brass, 0, FLAG_POLE + 0.12, 0, g);
-    const geo = new THREE.PlaneGeometry(FLAG_W, FLAG_W * 0.6, 32, 16);
-    geo.translate(FLAG_W / 2, -FLAG_W * 0.3, 0);                                                                              // sol-yuxarı künc dirəkdə
-    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.85 }));
-    cloth.position.set(0.04 * dir, FLAG_POLE + 0.02, 0.02); cloth.scale.x = dir; cloth.castShadow = true; g.add(cloth);
-    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3 });
+// Otaq bayrağı (rəsmi stend): qızılı dirək, aypara-ulduz başlığı, dairəvi oturacaq; bayraq dirək boyunca
+// şaquli sallanır (zolaqlar şaquli görünür), qırışlı, aşağı kənarı qızılı saçaqlı
+function hangingTexture(tex) {
+    const src = tex.image, W = src.height, L = src.width, F = Math.round(L * 0.07);
+    const c = document.createElement('canvas'); c.width = W; c.height = L + F;
+    const x = c.getContext('2d');
+    x.save(); x.translate(W, 0); x.rotate(Math.PI / 2); x.drawImage(src, 0, 0); x.restore();   // dirək tərəfi yuxarıda
+    const gr = x.createLinearGradient(0, L, 0, L + F); gr.addColorStop(0, '#f5d76e'); gr.addColorStop(1, '#a87b16');
+    x.fillStyle = gr; x.fillRect(0, L, W, F * 0.28);                                            // saçaq zolağı
+    for (let k = 0; k < W; k += 5) { x.fillStyle = k % 10 ? '#e0b84a' : '#b8891f'; x.fillRect(k, L + F * 0.28, 3, F * 0.72); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const FLAG_W = 1.7, FLAG_POLE = 3.1;
-makeFlag(AZ_FLAG, -10.6, -16.5, 1);
-makeFlag(RS_FLAG, 7.2, -16.5, 1);
+function makeFlag(tex, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    const gold = mat(0xd4a52c, { metalness: .9, roughness: .25 });
+    add(new THREE.CylinderGeometry(0.42, 0.46, 0.04, 32), gold, 0, 0.02, 0, g);                          // dairəvi oturacaq
+    add(new THREE.CylinderGeometry(0.1, 0.3, 0.12, 24), gold, 0, 0.1, 0, g);
+    add(new THREE.CylinderGeometry(0.03, 0.03, FLAG_POLE, 12), gold, 0, FLAG_POLE / 2 + 0.15, 0, g);    // dirək
+    add(new THREE.SphereGeometry(0.06, 14, 10), gold, 0, FLAG_POLE + 0.2, 0, g);
+    const cres = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 8, 24, Math.PI * 1.4), gold);       // aypara
+    cres.position.set(0, FLAG_POLE + 0.36, 0); cres.rotation.z = Math.PI * 0.8; g.add(cres);
+    add(new THREE.SphereGeometry(0.022, 8, 6), gold, 0.03, FLAG_POLE + 0.37, 0, g);
+    const htx = hangingTexture(tex), L = FLAG_LEN, Wd = FLAG_LEN * htx.image.width / htx.image.height;
+    const geo = new THREE.PlaneGeometry(Wd, L, 24, 40);
+    geo.translate(Wd / 2, -L / 2, 0);                                                                    // yuxarı-sol künc dirəkdə
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: htx, side: THREE.DoubleSide, roughness: 0.75 }));
+    cloth.position.set(0.035, FLAG_POLE + 0.08, 0); cloth.castShadow = true; g.add(cloth);
+    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, Wd, L });
+}
+const FLAG_POLE = 3.3, FLAG_LEN = 2.1;
+makeFlag(AZ_FLAG, -10.6, -16.5);
+makeFlag(RS_FLAG, 7.2, -16.5);
 function waveFlags(t) {
     flags.forEach(f => {
         const p = f.geo.attributes.position.array;
         for (let i = 0; i < p.length; i += 3) {
-            const bx = f.base[i], by = f.base[i + 1], u = bx / FLAG_W;                      // dirəkdən uzaqlıq 0..1
-            const sag = Math.pow(u, 1.5);
-            p[i] = bx * (1 - 0.38 * sag);                                                    // sərbəst ucu dirəyə doğru yığılır
-            p[i + 1] = by - sag * 0.95 + (by / (FLAG_W * 0.6)) * sag * 0.25;                 // ağırlıqla aşağı sallanır
-            p[i + 2] = Math.sin(u * Math.PI * 3.2 + by * 1.5) * 0.09 * (0.25 + u)            // qırışlar
-                     + Math.sin(t * 0.8 + f.phase + u * 2) * 0.012 * u;                      // otaqda çox yüngül tərpənmə
+            const bx = f.base[i], by = f.base[i + 1], u = bx / f.Wd, v = -by / f.L;      // u: dirəkdən uzaqlıq, v: yuxarıdan aşağı 0..1
+            p[i] = bx * (1 - 0.32 * v * v);                                                // aşağıda dirəyə doğru yığılır
+            p[i + 1] = by - u * v * 0.28;                                                  // ətək çəp düşür
+            p[i + 2] = Math.sin(u * Math.PI * 3 + v * 1.2) * 0.07 * (0.3 + v)              // şaquli qırışlar
+                     + Math.sin(t * 0.7 + f.phase + v * 2) * 0.01 * v;                    // çox yüngül tərpənmə
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
