@@ -54,6 +54,18 @@
     .select2-results__option .cnt { float: right; color: #94a3b8; font-size: 11px; }
     .select2-container--default .select2-results__option--highlighted[aria-selected] { background: #4f46e5; }
     .select2-container--default .select2-results__option--highlighted[aria-selected] .cnt { color: #e0e7ff; }
+    .d-tabs { display: flex; gap: 4px; background: #f1f5f9; border-radius: 10px; padding: 3px; margin-top: 10px; }
+    .d-tabs button { flex: 1; font-size: 12.5px; font-weight: 600; color: #64748b; border-radius: 8px; padding: 6px 0; }
+    .d-tabs button.on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .l-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .l-filters select { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; background: #fff; }
+    .l-status { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .l-status button { font-size: 11.5px; border: 1px solid #e2e8f0; background: #fff; color: #334155; border-radius: 999px; padding: 3px 10px; }
+    .l-status button.on { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .l-row { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+    .l-row:hover { border-color: #a5b4fc; }
+    .l-ava { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+    .agent-label.dim { opacity: .18; }
     .t-stats b { display: block; font-size: 15px; color: #0f172a; } .t-stats span { font-size: 10.5px; color: #64748b; }
 </style>
 @endpush
@@ -70,7 +82,7 @@
     </div>
     <div id="office-fs-clock" class="ov">🎄 RS-CODE AI · <span id="office-fs-time">—</span></div>
     <div id="office-tools" class="ov">
-        <button type="button" data-open-tasks title="Tapşırıqlar (T)"><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
+        <button type="button" data-open-tasks title="Cari işlər və tapşırıqlar (T)"><i class="fa-solid fa-bolt"></i> Cari işlər</button>
         <button type="button" id="btn-music" title="Musiqi (M)"><i class="fa-solid fa-music"></i> Musiqi</button>
         <input type="range" id="music-vol" min="0" max="100" value="45" title="Səs" style="width:80px;accent-color:#6366f1;display:none">
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
@@ -82,18 +94,39 @@
     <aside id="tasks-drawer" aria-label="Tapşırıqlar">
         <header>
             <div style="display:flex;justify-content:space-between;align-items:center">
-                <div style="font-size:16px;font-weight:700;color:#0f172a">Tapşırıqlar <span id="t-agent-name" style="font-weight:500;color:#6366f1"></span></div>
+                <div style="font-size:16px;font-weight:700;color:#0f172a"><span id="d-title">Cari işlər</span> <span id="t-agent-name" style="font-weight:500;color:#6366f1"></span></div>
                 <button type="button" id="t-close" style="color:#94a3b8;font-size:20px">&times;</button>
             </div>
-            <div class="t-stats" id="t-stats"></div>
-            <div class="t-chips" id="t-chips"></div>
-            <div class="t-filters">
-                <input id="t-q" placeholder="Axtar...">
-                <select id="t-status"><option value="">Bütün statuslar</option></select>
-                <select id="t-company"><option value=""></option></select>
+            <div class="d-tabs">
+                <button type="button" data-tab="live" class="on"><i class="fa-solid fa-bolt"></i> Cari işlər</button>
+                <button type="button" data-tab="tasks"><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
+            </div>
+            <div id="live-controls">
+                <div class="t-stats" id="l-stats"></div>
+                <div class="l-filters">
+                    <select id="l-dept"><option value="">Bütün şöbələr</option></select>
+                    <select id="l-company"><option value="">Bütün şirkətlər</option></select>
+                </div>
+                <div class="l-status" id="l-status">
+                    <button type="button" data-st="" class="on">Hamısı</button>
+                    <button type="button" data-st="busy">🟠 İşləyir</button>
+                    <button type="button" data-st="queued">🔵 Növbədə</button>
+                    <button type="button" data-st="learn">📚 Öyrənir</button>
+                    <button type="button" data-st="break">☕ Fasilədə</button>
+                </div>
+            </div>
+            <div id="tasks-controls" style="display:none">
+                <div class="t-stats" id="t-stats"></div>
+                <div class="t-chips" id="t-chips"></div>
+                <div class="t-filters">
+                    <input id="t-q" placeholder="Axtar...">
+                    <select id="t-status"><option value="">Bütün statuslar</option></select>
+                    <select id="t-company"><option value="">Bütün şirkətlər</option></select>
+                </div>
             </div>
         </header>
-        <div id="tasks-list"></div>
+        <div id="live-list" style="flex:1;overflow-y:auto;padding:12px 14px 20px"></div>
+        <div id="tasks-list" style="display:none"></div>
     </aside>
 </div>
 
@@ -645,7 +678,7 @@ function showPanel(id) {
         <button id="panel-tasks" style="display:block;width:100%;margin-top:14px;text-align:center;font-size:13px;font-weight:600;color:#4f46e5">Tapşırıqlarına bax →</button>`;
     panel.style.display = 'block';
     document.getElementById('panel-close').onclick = () => (panel.style.display = 'none');
-    document.getElementById('panel-tasks').onclick = () => { panel.style.display = 'none'; openTasks(a.id, a.name); };
+    document.getElementById('panel-tasks').onclick = () => { panel.style.display = 'none'; openTasks(a.id, a.name, 'tasks'); };
 }
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 renderer.domElement.addEventListener('click', e => {
@@ -730,12 +763,98 @@ async function loadTasks() {
             </div>
         </div>`).join('') : '<div style="text-align:center;color:#94a3b8;padding:40px 0">Tapşırıq tapılmadı</div>';
 }
-function openTasks(agentId = '', agentName = '') {
-    tf.agent = agentId || ''; document.getElementById('t-agent-name').textContent = agentName ? '— ' + agentName : '';
-    drawer.classList.add('open'); loadTasks();
-    clearInterval(tTimer); tTimer = setInterval(loadTasks, 20000);
+// ───────────────────────── Cari işlər (canlı) + filtr ─────────────────────────
+const liveList = document.getElementById('live-list');
+const lf = { dept: '', company: '', st: '' };
+let dTab = 'live', liveTimer = null;
+function agentState(o) {
+    const a = o.data;
+    if (a.status === 'busy') return { key: 'busy', txt: 'İşləyir', color: '#f59e0b' };
+    if (a.status === 'queued') return { key: 'queued', txt: 'Növbədə tapşırıq var', color: '#38bdf8' };
+    if (o.mode === 'act' || o.mode === 'walk-out') return { key: 'break', txt: o.activity ? SPOTS[o.activity].label : 'Fasilədə', color: '#a3a3a3' };
+    if (o.learning) return { key: 'learn', txt: '📚 Öyrənir: ' + o.learning, color: '#22d3ee' };
+    return { key: 'idle', txt: 'Boşdur', color: '#22c55e' };
 }
-function closeTasks() { drawer.classList.remove('open'); clearInterval(tTimer); }
+function liveMatch(o, st) {
+    const a = o.data;
+    if (lf.dept && a.department !== lf.dept) return false;
+    if (lf.company && !(a.companies || []).includes(lf.company) && a.current?.company !== lf.company) return false;
+    if (lf.st && st.key !== lf.st) return false;
+    return true;
+}
+function renderLive() {
+    const objs = [...agentObjs.values()];
+    const counts = { busy: 0, queued: 0, learn: 0, break: 0 };
+    const rows = [];
+    const filtering = lf.dept || lf.company || lf.st;
+    objs.forEach(o => {
+        const st = agentState(o);
+        if (counts[st.key] !== undefined) counts[st.key]++;
+        const ok = liveMatch(o, st);
+        o.el.classList.toggle('dim', !!filtering && !ok && drawer.classList.contains('open') && dTab === 'live');
+        if (ok) rows.push({ o, st });
+    });
+    document.getElementById('l-stats').innerHTML =
+        `<div><b>${counts.busy}</b><span>İşləyir</span></div><div><b>${counts.queued}</b><span>Növbədə</span></div><div><b>${counts.learn}</b><span>Öyrənir</span></div><div><b>${counts.break}</b><span>Fasilədə</span></div>`;
+    const order = { busy: 0, queued: 1, learn: 2, idle: 3, break: 4 };
+    rows.sort((x, y) => order[x.st.key] - order[y.st.key]);
+    liveList.innerHTML = rows.length ? rows.map(({ o, st }) => {
+        const a = o.data;
+        const ini = a.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+        return `<div class="l-row" data-agent="${a.id}">
+            <div class="l-ava" style="background:${a.color}">${esc(ini)}</div>
+            <div style="min-width:0;flex:1">
+                <div style="display:flex;justify-content:space-between;gap:6px">
+                    <div style="font-size:13.5px;font-weight:700;color:#0f172a">${esc(a.name)} <span style="font-weight:500;color:#64748b;font-size:12px">· ${esc(a.role)}</span></div>
+                    <span style="font-size:11px;color:#64748b;white-space:nowrap">${esc(a.departmentName)}</span>
+                </div>
+                <div style="font-size:12px;font-weight:600;color:${st.color};margin-top:2px">● ${esc(st.txt)}</div>
+                ${a.current ? `<div style="margin-top:6px;padding:7px 9px;border-radius:9px;background:#fffbeb;border:1px solid #fde68a;font-size:12px">
+                    <div style="font-weight:600;color:#0f172a">${esc(a.current.title)}</div>
+                    <div style="color:#64748b;margin-top:2px">${esc(a.current.company)}${a.current.client ? ' · ' + esc(a.current.client) : ''} · ${esc(a.current.since || '')}</div></div>` : ''}
+                <div style="font-size:11px;color:#94a3b8;margin-top:5px">Növbədə: ${a.queue} · Bu gün bitən: ${a.doneToday} · Cəmi: ${a.doneAll}</div>
+            </div></div>`;
+    }).join('') : '<div style="text-align:center;color:#94a3b8;padding:40px 0">Filtrə uyğun agent yoxdur</div>';
+}
+function fillLiveFilters() {
+    const dSel = document.getElementById('l-dept'), cSel = document.getElementById('l-company');
+    if (dSel.options.length > 1) return;
+    Object.entries(DEPTS).forEach(([k, v]) => dSel.add(new Option(v, k)));
+    const comps = new Set(); agentObjs.forEach(o => (o.data.companies || []).forEach(c => c !== 'Bütün layihələr' && comps.add(c)));
+    [...comps].sort((x, y) => x.localeCompare(y, 'az')).forEach(c => cSel.add(new Option(c, c)));
+}
+document.getElementById('l-dept').onchange = e => { lf.dept = e.target.value; renderLive(); };
+document.getElementById('l-company').onchange = e => { lf.company = e.target.value; renderLive(); };
+document.getElementById('l-status').addEventListener('click', e => {
+    const b = e.target.closest('[data-st]'); if (!b) return;
+    lf.st = b.dataset.st;
+    document.querySelectorAll('#l-status button').forEach(x => x.classList.toggle('on', x === b));
+    renderLive();
+});
+liveList.addEventListener('click', e => { const r = e.target.closest('[data-agent]'); if (r) showPanel(+r.dataset.agent); });
+function setTab(tab) {
+    dTab = tab;
+    document.querySelectorAll('.d-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    document.getElementById('live-controls').style.display = tab === 'live' ? '' : 'none';
+    document.getElementById('tasks-controls').style.display = tab === 'tasks' ? '' : 'none';
+    liveList.style.display = tab === 'live' ? '' : 'none';
+    tList.style.display = tab === 'tasks' ? '' : 'none';
+    document.getElementById('d-title').textContent = tab === 'live' ? 'Cari işlər' : 'Tapşırıqlar';
+    if (tab === 'tasks') loadTasks(); else { fillLiveFilters(); renderLive(); }
+}
+document.querySelectorAll('.d-tabs button').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+function openTasks(agentId = '', agentName = '', tab = null) {
+    tf.agent = agentId || ''; document.getElementById('t-agent-name').textContent = agentName ? '— ' + agentName : '';
+    drawer.classList.add('open');
+    setTab(tab || (agentId ? 'tasks' : dTab));
+    clearInterval(tTimer); tTimer = setInterval(() => (dTab === 'tasks' ? loadTasks() : null), 20000);
+    clearInterval(liveTimer); liveTimer = setInterval(() => dTab === 'live' && renderLive(), 2000);
+}
+function closeTasks() {
+    drawer.classList.remove('open'); clearInterval(tTimer); clearInterval(liveTimer);
+    agentObjs.forEach(o => o.el.classList.remove('dim'));
+}
 document.querySelectorAll('[data-open-tasks]').forEach(b => b.addEventListener('click', () => openTasks()));
 document.getElementById('t-close').onclick = closeTasks;
 document.getElementById('t-status').onchange = e => { tf.status = e.target.value; loadTasks(); };
@@ -758,7 +877,7 @@ tList.addEventListener('change', async e => {
     loadTasks(); poll();
 });
 const params = new URLSearchParams(location.search);
-if (params.get('tasks')) setTimeout(() => openTasks(params.get('agent') || ''), 600);
+if (params.get('tasks')) setTimeout(() => openTasks(params.get('agent') || '', '', 'tasks'), 1200);
 
 // ───────────────────────── Canlı vəziyyət ─────────────────────────
 function applyState(agents) {
@@ -777,6 +896,7 @@ async function poll(first = false) {
         const json = await (await fetch('/admin/ai-office/state', { headers: { Accept: 'application/json' } })).json();
         if (first) buildOffice(json.agents);
         applyState(json.agents);
+        if (drawer.classList.contains('open') && dTab === 'live') renderLive();
         document.getElementById('office-fs-time').textContent = json.time;
     } catch (e) { console.warn('ofis vəziyyəti alınmadı', e); }
 }
