@@ -118,7 +118,7 @@
 @section('content')
 <div id="office-wrap">
     <div id="office-canvas"></div>
-    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı · <b>T</b>: tapşırıqlar · <b>M</b>: musiqi · <b>F</b>: tam ekran</div>
+    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · <b>P</b>/sağ düymə: pan · təkər: yaxınlaş · <b>T</b> işlər · <b>M</b> musiqi · <b>F</b> tam ekran</div>
     <div id="office-legend" class="ov">
         <div><span style="color:#f59e0b">●</span> İşləyir</div>
         <div><span style="color:#38bdf8">●</span> Növbədə tapşırıq var</div>
@@ -130,6 +130,7 @@
         <button type="button" data-open-tasks title="Cari işlər və tapşırıqlar (T)"><i class="fa-solid fa-bolt"></i> Cari işlər</button>
         <button type="button" id="btn-music" title="Musiqi (M)"><i class="fa-solid fa-music"></i> Musiqi</button>
         <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
+        <button type="button" id="btn-pan" title="Pan: sol düymə ilə çəkib sağa-sola, irəli-geri sürüşdür (P)"><i class="fa-solid fa-hand"></i> Pan</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
     </div>
@@ -247,6 +248,13 @@ controls.target.set(0, 0, 1);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2.15;
 controls.minDistance = 8; controls.maxDistance = 75;
+controls.screenSpacePanning = false;            // döşəmə üzrə sürüşmə
+controls.listenToKeyEvents(window); controls.keyPanSpeed = 25;   // ox düymələri ilə də sürüşdür
+const PAN_LIM = { x: 30, z: 18 };
+controls.addEventListener('change', () => {     // ofisdən kənara çıxmasın
+    const t = controls.target, cx = THREE.MathUtils.clamp(t.x, -PAN_LIM.x, PAN_LIM.x), cz = THREE.MathUtils.clamp(t.z, -PAN_LIM.z, PAN_LIM.z);
+    if (cx !== t.x || cz !== t.z || t.y !== 0) { const dx = cx - t.x, dz = cz - t.z; t.set(cx, 0, cz); camera.position.x += dx; camera.position.z += dz; }
+});
 
 scene.add(new THREE.HemisphereLight(0xbfd7ff, 0x1a1a2e, 0.85));
 const sun = new THREE.DirectionalLight(0xffffff, 1.0);
@@ -346,7 +354,7 @@ const WALL_Z = -17.2;
         c.font = '800 112px Montserrat, Arial, sans-serif'; c.fillText('RS-CODE MMC', w / 2, h / 2 - 28);
         c.font = '600 40px Montserrat, Arial, sans-serif'; c.fillText('Biznesiniz üçün rəqəmsal həllər', w / 2, h / 2 + 62);
     });
-    plane(nameTex, 5.4, 1.0, 0, 3.15, front, g);
+    plane(nameTex, 5.4, 1.0, 0, 3.25, front, g);
 
     // Azərbaycan Respublikasının Dövlət gerbi (sadələşdirilmiş təsvir)
     const gerbTex = canvasTex(600, 600, (c, w, h) => {
@@ -372,7 +380,7 @@ const WALL_Z = -17.2;
         c.strokeStyle = '#c8a23a'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 228, 0, Math.PI * 2); c.stroke();
     });
     const gerb = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ map: gerbTex, transparent: true, roughness: 0.5 }));
-    gerb.position.set(-5.6, 2.35, front); g.add(gerb);
+    gerb.position.set(-6.2, 2.0, front); g.add(gerb);
 
     // şirkət möhürü (loqo)
     const sealTex = canvasTex(600, 600, (c, w, h) => {
@@ -387,8 +395,8 @@ const WALL_Z = -17.2;
         const txt = 'RS CODE · SOFTWARE DEVELOPMENT · WEB · MOBILE · POS · LMS · CRM · ';
         for (let i = 0; i < txt.length; i++) { const a = -Math.PI / 2 + (i / txt.length) * Math.PI * 2; c.save(); c.translate(cx + Math.cos(a) * 228, cy + Math.sin(a) * 228); c.rotate(a + Math.PI / 2); c.fillText(txt[i], 0, 0); c.restore(); }
     });
-    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.75, 48), new THREE.MeshStandardMaterial({ map: sealTex, roughness: 0.5 }));
-    seal.position.set(2.0, 2.35, front); g.add(seal);
+    const seal = new THREE.Mesh(new THREE.CircleGeometry(0.8, 64), new THREE.MeshStandardMaterial({ map: sealTex, roughness: 0.5 }));
+    seal.position.set(6.2, 2.0, front); g.add(seal);
 
     // çərçivəli şirkət sənədləri
     const docs = [
@@ -409,7 +417,7 @@ const WALL_Z = -17.2;
             c.fillStyle = '#0B3B2E'; c.beginPath(); c.arc(w - 110, h - 110, 46, 0, Math.PI * 2); c.fill();
             c.fillStyle = '#fff'; c.font = '800 34px Montserrat, Arial'; c.fillText('RS', w - 110, h - 98);
         });
-        const x = 4.0 + (i % 2) * 1.35, y = 2.75 - Math.floor(i / 2) * 1.55;
+        const x = -2.25 + i * 1.5, y = 1.75;   // 4 sənəd ortada bir sırada
         plane(tex, 1.0, 1.33, x, y, front + 0.02, g);
         frame(1.0, 1.33, x, y, front + 0.03, g);
     });
@@ -1158,10 +1166,21 @@ document.addEventListener('fullscreenchange', () => {
 document.addEventListener('keydown', e => {
     if (e.target.closest('input, textarea, select')) return;
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    if (e.key === 'p' || e.key === 'P') setPan(!panBtn.classList.contains('on'));
     if (e.key === 'Escape') closeTasks();
     if (e.key === 't' || e.key === 'T') drawer.classList.contains('open') ? closeTasks() : openTasks();
     if (e.key === 'm' || e.key === 'M') togglePlay();
 });
+const panBtn = document.getElementById('btn-pan');
+function setPan(on) {
+    controls.mouseButtons.LEFT = on ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    controls.mouseButtons.RIGHT = on ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+    controls.touches.ONE = on ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+    panBtn.classList.toggle('on', on); renderer.domElement.style.cursor = on ? 'grab' : '';
+    try { localStorage.setItem('rs-office-pan', on ? '1' : '0'); } catch (e) {}
+}
+panBtn.addEventListener('click', () => setPan(!panBtn.classList.contains('on')));
+try { if (localStorage.getItem('rs-office-pan') === '1') setPan(true); } catch (e) {}
 const rotBtn = document.getElementById('btn-rotate');
 rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
 const snowBtn = document.getElementById('btn-snow');
