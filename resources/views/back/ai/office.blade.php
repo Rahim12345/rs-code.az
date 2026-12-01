@@ -451,16 +451,16 @@ function hangingTexture(tex) {
 function makeFlag(tex, x, z) {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
     const gold = mat(0xd4a52c, { metalness: .9, roughness: .25 });
-    add(new THREE.CylinderGeometry(0.42, 0.46, 0.04, 32), gold, 0, 0.02, 0, g);                          // dairəvi oturacaq
-    add(new THREE.CylinderGeometry(0.1, 0.3, 0.12, 24), gold, 0, 0.1, 0, g);
-    add(new THREE.CylinderGeometry(0.03, 0.03, FLAG_POLE, 12), gold, 0, FLAG_POLE / 2 + 0.15, 0, g);    // dirək
+    add(new THREE.CylinderGeometry(0.42, 0.46, 0.04, 64), gold, 0, 0.02, 0, g);                          // dairəvi oturacaq
+    add(new THREE.CylinderGeometry(0.1, 0.3, 0.12, 48), gold, 0, 0.1, 0, g);
+    add(new THREE.CylinderGeometry(0.03, 0.03, FLAG_POLE, 32), gold, 0, FLAG_POLE / 2 + 0.15, 0, g);    // dirək
     add(new THREE.SphereGeometry(0.06, 14, 10), gold, 0, FLAG_POLE + 0.2, 0, g);
     const cres = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 8, 24, Math.PI * 1.4), gold);       // aypara
     cres.position.set(0, FLAG_POLE + 0.36, 0); cres.rotation.z = Math.PI * 0.8; g.add(cres);
     add(new THREE.SphereGeometry(0.022, 8, 6), gold, 0.03, FLAG_POLE + 0.37, 0, g);
     // konusvari: bayraq dirəyin ətrafında yuxarıda dar, aşağıda genişlənən konus kimi sallanır
     const htx = hangingTexture(tex), L = FLAG_LEN;
-    const geo = new THREE.PlaneGeometry(1, 1, 64, 40); geo.translate(0.5, -0.5, 0);                     // baza: u 0..1, v 0..-1
+    const geo = new THREE.PlaneGeometry(1, 1, 160, 60); geo.translate(0.5, -0.5, 0);                     // baza: u 0..1, v 0..-1
     const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: htx, side: THREE.DoubleSide, roughness: 0.75 }));
     cloth.position.set(0, FLAG_POLE + 0.1, 0); cloth.castShadow = true; g.add(cloth);
     flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, L });
@@ -474,7 +474,7 @@ function waveFlags(t) {
         for (let i = 0; i < p.length; i += 3) {
             const u = f.base[i], v = -f.base[i + 1];                                       // u: eni boyunca, v: yuxarıdan aşağı
             const th = (u - 0.5) * SPAN + Math.sin(t * 0.6 + f.phase) * 0.03 * v;
-            const r = 0.04 + Math.pow(v, 0.85) * 0.42 + Math.sin(u * Math.PI * 9) * 0.035 * v;   // konus + şaquli qırışlar
+            const r = 0.04 + Math.pow(v, 0.85) * 0.42 + Math.sin(u * Math.PI * 4) * 0.012 * v;   // hamar konus, çox yumşaq dalğa
             p[i] = Math.sin(th) * r;
             p[i + 2] = Math.cos(th) * r;
             p[i + 1] = -v * f.L - Math.abs(u - 0.5) * 0.18 * v;                              // ətək kənarlara doğru bir az aşağı
