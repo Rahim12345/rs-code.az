@@ -33,6 +33,7 @@ class AiTask extends Model
 
     public const CHANNELS = [
         'whatsapp' => 'WhatsApp',
+        'instagram' => 'Instagram',
         'email'    => 'E-poçt',
         'sayt'     => 'Sayt',
         'telefon'  => 'Telefon',
