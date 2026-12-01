@@ -124,6 +124,8 @@ class Blog55SmmCostSeeder extends Seeder
   </div>
 </div>
 
+<p>SMM nəticə verdikcə Direct-də və şərhlərdə suallar da artır. Bu müraciətlərə vaxtında cavab vermək üçün Instagram, WhatsApp və Facebook mesajlarını bir paneldə toplayan <a href="/mehsullar/dovrun">Dovrun</a> omnichannel CRM-dən istifadə edə bilərsiniz.</p>
+
 <h2>Nəticə</h2>
 <p>SMM qiyməti ayda 150 manatdan 3 000 manata qədər dəyişir, amma əsas sual qiymət deyil, nə aldığınızdır: strategiya, kontent planı, reklamın idarəsi və müraciətləri göstərən hesabat. Reklam büdcəsini ayrıca planlayın, hesabları öz adınızda saxlayın və nəticəni izləyici ilə yox, müraciətlə ölçün.</p>
 <p><strong>Sosial şəbəkələrinizi müraciət gətirən kanala çevirmək istəyirsinizsə, <a href="/elaqe">bizə yazın</a></strong>. Hazırkı səhifənizə baxıb uyğun paket təklif edək. Ətraflı: <a href="/smm-xidmeti">SMM xidməti</a>, <a href="/facebook-ve-instagram-reklamlari">Facebook və Instagram reklamları</a>.</p>
@@ -245,6 +247,8 @@ HTML;
   </div>
 </div>
 
+<p>As SMM starts to work, questions in DMs and comments grow too. To answer them on time, you can use <a href="/mehsullar/dovrun">Dovrun</a>, an omnichannel CRM that collects Instagram, WhatsApp and Facebook messages in one inbox.</p>
+
 <h2>Conclusion</h2>
 <p>SMM prices range from 150 to 3,000 manat a month, but the real question is what you get: strategy, a content plan, ad management and reporting on enquiries. Plan the ad budget separately, keep accounts in your own name and measure results in enquiries, not followers.</p>
 <p><strong>Want to turn your social media into a channel that brings enquiries? <a href="/contact">Write to us</a></strong> and we will review your page and suggest a suitable package. More: <a href="/smm-services">SMM services</a>, <a href="/facebook-instagram-ads">Facebook and Instagram ads</a>.</p>
@@ -365,6 +369,8 @@ HTML;
     </div>
   </div>
 </div>
+
+<p>Когда SMM начинает работать, растёт и число вопросов в Direct и комментариях. Чтобы отвечать на них вовремя, можно использовать <a href="/mehsullar/dovrun">Dovrun</a> — омниканальную CRM, которая собирает сообщения Instagram, WhatsApp и Facebook в одной панели.</p>
 
 <h2>Итог</h2>
 <p>Цены на SMM — от 150 до 3 000 манатов в месяц, но главный вопрос не цена, а то, что вы получаете: стратегию, контент-план, ведение рекламы и отчёт по заявкам. Планируйте рекламный бюджет отдельно, держите аккаунты на себе и измеряйте результат заявками, а не подписчиками.</p>
