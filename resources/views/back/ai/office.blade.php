@@ -787,6 +787,7 @@ const LEARN = {
     aysel:  ['Məhsul analitikası', 'Roadmap planlama', 'İstifadəçi araşdırması'],
     destek: ['Laravel 13 yenilikləri', 'Müştəri ünsiyyəti', 'Filament 4', 'MySQL optimallaşdırma', 'Livewire 4'],
     mehsul: ['E-kassa inteqrasiyası', 'Fiskal printerlər', 'WhatsApp Cloud API', 'Meta Graph API', 'Laravel Reverb'],
+    fidan: ['Satış psixologiyası', 'Instagram DM satış skriptləri', 'Müştəri etirazları ilə iş', 'Məhsul kataloqu: qazan dəstləri'],
     marketinq: ['Google AI Mode SEO', 'Schema.org yenilikləri', 'Meta Ads Advantage+', 'Reels trendləri', 'Core Web Vitals'],
     texniki: ['Three.js', 'Tailwind 4', 'Docker və Kubernetes', 'Cloudflare Workers', 'Figma AI', 'Rust əsasları'],
 };

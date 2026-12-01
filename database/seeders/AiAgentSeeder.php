@@ -63,6 +63,9 @@ class AiAgentSeeder extends Seeder
             ['zaur', 'Zaur', 'SMM və video mütəxəssisi', 'marketinq', '#F472B6',
              'Instagram və Facebook paylaşımları, reklam videoları, şərh və DM nəzarəti.',
              ['vuvaz.com', 'RS-CODE'], ['vuvaz-instagram', 'vuvaz-reklam-video']],
+            ['fidan', 'Fidan', 'Satış meneceri (vuvaz.com)', 'marketinq', '#F472B6',
+             'vuvaz.com: Instagram DM və şərhlərə cavab, qiymətlər bazadan, çətin sualda anbardan (Əli) dəqiqləşdirmə; Meta app təsdiqinə qədər əl rejimi.',
+             ['vuvaz.com'], ['vuvaz-satis']],
 
             // ── Texniki şöbə ──
             ['elcin', 'Elçin', 'Backend developer / DevOps', 'texniki', '#A78BFA',
