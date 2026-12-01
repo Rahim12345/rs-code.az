@@ -10,7 +10,7 @@ return [
     'RS-CODE (öz məhsullar)' => ['RS-CODE', 'rs-code.az', 'RS POS', 'Kursometr', 'Dovrun', 'vuvaz.com'],
     'ADPK'                   => ['ADPK', 'my.adpk.edu.az', 'adpk.edu.az'],
     'ADPU'                   => ['ADPU', 'adpu.edu.az', 'Fakültə saytları'],
-    'Corn'                   => ['Corn', 'corn.az', 'mml.corn.az', 'cornadvertising.uz', 'corngroup.az'],
+    'Corn'                   => ['Corn', 'corn.az', 'mmlogistics.az', 'cornadvertising.uz', 'corngroup.az'],
     'TİS'                    => ['TİS', 'ptim'],
     'Sənan Süleymanlı'       => ['Sənan layihələri', 'AFFIDACONS', 'BasicDemy LMS', 'basicdemy.com'],
     'Fərid İsmayılov'        => ['farid-ismayilov.com'],
@@ -22,5 +22,6 @@ return [
         'BasicDemy LMS'    => ['BasicDemy', 'erp.basicdemy.com'],
         'Sənan layihələri' => ['Sənan Süleymanlı'],
         'AFFIDACONS'       => ['affidacons.com', 'affidacon'],
+        'mmlogistics.az'   => ['mml.corn.az', 'MM Logistics'],   // mml.corn.az test ünvanı idi
     ],
 ];
