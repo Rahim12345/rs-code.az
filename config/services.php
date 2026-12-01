@@ -30,4 +30,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // RS-CODE AI agentinin tapşırıq API-si (routes/api.php → /api/ai/*)
+    'ai_tasks' => [
+        'token' => env('AI_TASKS_TOKEN', ''),
+    ],
+
 ];

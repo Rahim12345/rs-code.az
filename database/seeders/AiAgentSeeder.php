@@ -1,0 +1,87 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\AiAgent;
+use Illuminate\Database\Seeder;
+
+/**
+ * RS-CODE AI komandası — hər agent bir ixtisas və icazə kartı (skill) ilə bağlıdır.
+ * Təkrar işə salmaq təhlükəsizdir (slug üzrə updateOrCreate).
+ */
+class AiAgentSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $agents = [
+            // ── Rəhbərlik ──
+            ['rashad', 'Rəşad', 'İcraçı direktor', 'rehberlik', '#F59E0B',
+             'Rahimin (99 89) əmrlərini qəbul edir, tapşırıqları şöbələrə bölür, ciddi hallarda zəng edir və günün yekununu çıxarır.',
+             ['RS-CODE'], []],
+            ['aysel', 'Aysel', 'Product Manager', 'rehberlik', '#F59E0B',
+             'RS Code məhsulları üzrə plan və prioritetlər: yeni funksiya istəklərini təhlil edir, tapşırığa çevirir, buraxılışları izləyir.',
+             ['RS POS', 'Kursometr', 'Dovrun', 'rs-code.az'], []],
+
+            // ── Müştəri dəstəyi ──
+            ['nigar', 'Nigar', 'Dəstək mütəxəssisi', 'destek', '#38BDF8',
+             'ADPK: my.adpk.edu.az dərs cədvəli, e-imtahan və adpk.edu.az saytı üzrə sorğular.',
+             ['ADPK'], ['adpk-destek']],
+            ['elvin', 'Elvin', 'Kontent meneceri', 'destek', '#38BDF8',
+             'ADPU: adpu.edu.az və fakültə saytlarında xəbər, elan, elmi jurnallar.',
+             ['ADPU'], ['adpu-destek']],
+            ['leyla', 'Leyla', 'Hesab meneceri', 'destek', '#38BDF8',
+             'Corn reklam agentliyi: corn.az, mml.corn.az, cornadvertising.uz, corngroup.az üzrə dəyişikliklər.',
+             ['Corn'], ['corn-destek']],
+            ['tural', 'Tural', 'Layihə meneceri', 'destek', '#38BDF8',
+             'TİS (ptim): sayt tapşırıqları və Google Cloud serverinə köçürmə planı.',
+             ['TİS'], ['tis-destek']],
+            ['sebine', 'Səbinə', 'Hesab meneceri', 'destek', '#38BDF8',
+             'Sənan Süleymanlının layihələri: AFFIDACONS, BasicDemy LMS və Basic Academy saytı.',
+             ['AFFIDACONS', 'BasicDemy'], ['senan-destek']],
+            ['murad', 'Murad', 'Dəstək mütəxəssisi', 'destek', '#38BDF8',
+             'farid-ismayilov.com saytı üzrə məzmun və texniki sorğular.',
+             ['farid-ismayilov.com'], ['farid-ismayilov-destek']],
+
+            // ── Məhsullar ──
+            ['ramil', 'Ramil', 'RS POS dəstək mühəndisi', 'mehsul', '#34D399',
+             'RS POS tenantları (starmarket, staryem, luna, barcode, zoohub): tərəzi, barkod, kassa problemləri, hesabatlar.',
+             ['RS POS'], ['rspos-destek']],
+            ['gunel', 'Günel', 'Kursometr dəstəyi', 'mehsul', '#34D399',
+             'Kursometr tələbə qrupları (QRP-2026): elmi suallara cavab, platforma istifadəsi.',
+             ['Kursometr'], ['kursometr-destek']],
+            ['samir', 'Samir', 'Məhsul importu operatoru', 'mehsul', '#34D399',
+             'vuvaz və Gab: WhatsApp qruplarından məhsulların çəkilməsi, qiymət qaydaları, gündəlik import.',
+             ['vuvaz', 'Gab'], ['gab-mehsul-import']],
+
+            // ── Marketinq və SEO ──
+            ['aynur', 'Aynur', 'SEO mütəxəssisi', 'marketinq', '#F472B6',
+             '7 sayt üzrə gündəlik Search Console analizi, title/meta, daxili linklər, bloq planı.',
+             ['rs-code.az', 'rspos.az', 'kursometr.com', 'vuvaz.com', 'affidacons.com', 'basicdemy.com', 'farid-ismayilov.com'], ['seo-gundelik']],
+            ['zaur', 'Zaur', 'SMM və video mütəxəssisi', 'marketinq', '#F472B6',
+             'Instagram və Facebook paylaşımları, reklam videoları, şərh və DM nəzarəti.',
+             ['vuvaz', 'RS-CODE'], ['vuvaz-instagram', 'vuvaz-reklam-video']],
+
+            // ── Texniki şöbə ──
+            ['elcin', 'Elçin', 'Backend developer / DevOps', 'texniki', '#A78BFA',
+             'Kod, deploy, server, DNS və Cloudflare; bütün layihələrin texniki tərəfi.',
+             ['Bütün layihələr'], []],
+            ['nermin', 'Nərmin', 'UI/UX dizayner', 'texniki', '#A78BFA',
+             'Səhifə dizaynı, banner, cover, loqo və sosial şəbəkə vizualları.',
+             ['Bütün layihələr'], []],
+        ];
+
+        foreach ($agents as $i => [$slug, $name, $role, $dept, $color, $spec, $companies, $skills]) {
+            AiAgent::updateOrCreate(['slug' => $slug], [
+                'name'           => $name,
+                'role'           => $role,
+                'department'     => $dept,
+                'color'          => $color,
+                'specialization' => $spec,
+                'companies'      => $companies,
+                'skills'         => $skills,
+                'sort'           => $i,
+                'active'         => true,
+            ]);
+        }
+    }
+}

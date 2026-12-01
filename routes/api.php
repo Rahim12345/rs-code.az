@@ -49,5 +49,13 @@ Route::prefix('v1')->group(function () {
     });
 });
 
+// RS-CODE AI agentinin tapşırıq jurnalı (Bearer AI_TASKS_TOKEN)
+Route::prefix('ai')->middleware(['throttle:120,1', \App\Http\Middleware\AiTasksToken::class])->group(function () {
+    Route::get('/agents',        [\App\Http\Controllers\Api\AiTaskApiController::class, 'agents']);
+    Route::get('/tasks/open',    [\App\Http\Controllers\Api\AiTaskApiController::class, 'open']);
+    Route::post('/tasks',        [\App\Http\Controllers\Api\AiTaskApiController::class, 'store']);
+    Route::patch('/tasks/{task}',[\App\Http\Controllers\Api\AiTaskApiController::class, 'update']);
+});
+
 // Fallback
 Route::fallback(fn() => response()->json(['message' => 'Not Found'], 404));

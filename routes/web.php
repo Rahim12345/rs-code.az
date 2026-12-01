@@ -87,6 +87,14 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::get('/contacts/{id}',    'App\Http\Controllers\Admin\ContactAdminController@show');
     Route::post('/delete-contact',  'App\Http\Controllers\Admin\ContactAdminController@delete');
 
+    // AI komanda — tapşırıqlar və 3D ofis
+    Route::get('/ai-tasks',              'App\Http\Controllers\Admin\AiTaskController@index');
+    Route::post('/ai-tasks',             'App\Http\Controllers\Admin\AiTaskController@store');
+    Route::post('/ai-tasks/{task}',      'App\Http\Controllers\Admin\AiTaskController@update');
+    Route::post('/ai-tasks/{task}/delete','App\Http\Controllers\Admin\AiTaskController@destroy');
+    Route::get('/ai-office',             'App\Http\Controllers\Admin\AiOfficeController@index');
+    Route::get('/ai-office/state',       'App\Http\Controllers\Admin\AiOfficeController@state');
+
     Route::get('/brifs',              'App\Http\Controllers\Admin\BrifAdminController@index');
     Route::get('/brifs/{type}/{id}',  'App\Http\Controllers\Admin\BrifAdminController@show');
     Route::post('/delete-brif',       'App\Http\Controllers\Admin\BrifAdminController@delete');
