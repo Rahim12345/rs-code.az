@@ -458,25 +458,26 @@ function makeFlag(tex, x, z) {
     const cres = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.016, 8, 24, Math.PI * 1.4), gold);       // aypara
     cres.position.set(0, FLAG_POLE + 0.36, 0); cres.rotation.z = Math.PI * 0.8; g.add(cres);
     add(new THREE.SphereGeometry(0.022, 8, 6), gold, 0.03, FLAG_POLE + 0.37, 0, g);
-    const htx = hangingTexture(tex), L = FLAG_LEN, Wd = FLAG_LEN * htx.image.width / htx.image.height;
-    const geo = new THREE.PlaneGeometry(Wd, L, 24, 40);
-    geo.translate(Wd / 2, -L / 2, 0);                                                                    // yuxarı-sol künc dirəkdə
+    // konusvari: bayraq dirəyin ətrafında yuxarıda dar, aşağıda genişlənən konus kimi sallanır
+    const htx = hangingTexture(tex), L = FLAG_LEN;
+    const geo = new THREE.PlaneGeometry(1, 1, 64, 40); geo.translate(0.5, -0.5, 0);                     // baza: u 0..1, v 0..-1
     const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: htx, side: THREE.DoubleSide, roughness: 0.75 }));
-    cloth.position.set(0.035, FLAG_POLE + 0.08, 0); cloth.castShadow = true; g.add(cloth);
-    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, Wd, L });
+    cloth.position.set(0, FLAG_POLE + 0.1, 0); cloth.castShadow = true; g.add(cloth);
+    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, L });
 }
-const FLAG_POLE = 3.3, FLAG_LEN = 2.1;
+const FLAG_POLE = 3.4, FLAG_LEN = 2.65;
 makeFlag(AZ_FLAG, -10.6, -16.5);
 makeFlag(RS_FLAG, 7.2, -16.5);
 function waveFlags(t) {
     flags.forEach(f => {
-        const p = f.geo.attributes.position.array;
+        const p = f.geo.attributes.position.array, SPAN = Math.PI * 1.55;                // dirəyin ön tərəfini əhatə edir
         for (let i = 0; i < p.length; i += 3) {
-            const bx = f.base[i], by = f.base[i + 1], u = bx / f.Wd, v = -by / f.L;      // u: dirəkdən uzaqlıq, v: yuxarıdan aşağı 0..1
-            p[i] = bx * (1 - 0.32 * v * v);                                                // aşağıda dirəyə doğru yığılır
-            p[i + 1] = by - u * v * 0.28;                                                  // ətək çəp düşür
-            p[i + 2] = Math.sin(u * Math.PI * 3 + v * 1.2) * 0.07 * (0.3 + v)              // şaquli qırışlar
-                     + Math.sin(t * 0.7 + f.phase + v * 2) * 0.01 * v;                    // çox yüngül tərpənmə
+            const u = f.base[i], v = -f.base[i + 1];                                       // u: eni boyunca, v: yuxarıdan aşağı
+            const th = (u - 0.5) * SPAN + Math.sin(t * 0.6 + f.phase) * 0.03 * v;
+            const r = 0.04 + Math.pow(v, 0.85) * 0.42 + Math.sin(u * Math.PI * 9) * 0.035 * v;   // konus + şaquli qırışlar
+            p[i] = Math.sin(th) * r;
+            p[i + 2] = Math.cos(th) * r;
+            p[i + 1] = -v * f.L - Math.abs(u - 0.5) * 0.18 * v;                              // ətək kənarlara doğru bir az aşağı
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
