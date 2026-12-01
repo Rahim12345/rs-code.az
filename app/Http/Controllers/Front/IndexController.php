@@ -16,7 +16,15 @@ class IndexController extends Controller
         $data['partners'] = DB::table('partners')->get();
         $data['blogs']    = DB::table('blogs')->orderByDesc('id')->limit(6)->get();
         $data['comments'] = DB::table('comments')->get();
-        $data['projects'] = Project::with('images')->where('home',1)->orderBy('order_no','asc')->limit(3)->get();
+        // Əvvəl admin-də "ana səhifə" işarələnənlər; azdırsa ən son əlavə olunan layihələrlə tamamlanır
+        $projects = Project::with('images')->where('home', 1)->orderBy('order_no', 'asc')->limit(3)->get();
+        if ($projects->count() < 3) {
+            $projects = $projects->concat(
+                Project::with('images')->whereNotIn('id', $projects->pluck('id'))
+                    ->orderByDesc('order_no')->orderByDesc('id')->limit(3 - $projects->count())->get()
+            );
+        }
+        $data['projects'] = $projects;
         $data['services'] = Service::where('on_home',1)->orderBy('order_no','asc')->get();
         $data['team']     = Team::orderBy('order_no','asc')->get();
         return view('front.index', $data);

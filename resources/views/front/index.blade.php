@@ -125,7 +125,7 @@
                 </div>
                 @endif
                 <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-300"></div>
-                <div class="absolute inset-0 p-6 flex flex-col justify-end translate-y-3 group-hover:translate-y-0 transition-transform duration-300">
+                <div class="absolute inset-0 p-6 flex flex-col justify-end translate-y-3 group-hover:translate-y-0 transition-transform duration-300" style="--color-white:#fff;--color-zinc-400:#d4d4d8">
                     <span class="text-violet-400 text-xs font-semibold uppercase tracking-wider mb-1">{{ $project->kateqoriya }}</span>
                     <h3 class="text-white font-semibold text-lg leading-snug">{{ $project->name }}</h3>
                     <span class="text-zinc-400 text-sm mt-1">{{ $project->tarix }}</span>
