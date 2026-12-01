@@ -52,7 +52,7 @@
                 <img src="{{ asset('images/products/' . $pSlug . '.jpg') }}" alt="{{ $p['name'] }} — {{ $p['tagline'] }}" width="1440" height="900" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105">
             </div>
             <div class="p-6 flex flex-col flex-1">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-3">{{ $p['badge'] }}</span>
+                <span class="self-start inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-3">{{ $p['badge'] }}</span>
                 <h2 class="text-2xl font-bold text-white mb-1" style="font-family:'Bricolage Grotesque',sans-serif">{{ $p['name'] }}</h2>
                 <p class="text-violet-300 mb-3">{{ $p['tagline'] }}</p>
                 <p class="text-zinc-400 text-sm leading-relaxed mb-4 flex-1">{{ $p['intro'] }}</p>
@@ -63,7 +63,7 @@
                     </li>
                     @endforeach
                 </ul>
-                <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-400 group-hover:text-violet-300">
+                <span class="self-start inline-flex items-center gap-1.5 text-sm font-semibold text-violet-400 group-hover:text-violet-300">
                     {{ __('products.more') }}
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                 </span>
