@@ -32,7 +32,7 @@
 @section('content')
 
 <section class="relative pt-32 pb-12 overflow-hidden">
-    <div class="absolute -top-40 -right-40 w-[600px] h-[600px] bg-violet-700/20 rounded-full blur-[130px] pointer-events-none"></div>
+    <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(600px circle at 85% -10%, rgb(109 40 217 / .22), transparent 70%);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)"></div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
         <nav class="flex items-center justify-center gap-2 text-xs text-zinc-500 mb-6">
             <a href="/" class="hover:text-violet-400 transition-colors">RS Code</a>
