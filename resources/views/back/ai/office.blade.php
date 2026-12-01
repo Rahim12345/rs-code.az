@@ -43,6 +43,9 @@
     .t-filters select, .t-filters input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; background: #fff; }
     .t-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .t-stats div { background: #f1f5f9; border-radius: 8px; padding: 6px; text-align: center; }
+    .t-chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; scrollbar-width: thin; }
+    .t-chip { flex: none; font-size: 11.5px; border: 1px solid #e2e8f0; background: #fff; color: #334155; border-radius: 999px; padding: 3px 10px; white-space: nowrap; cursor: pointer; }
+    .t-chip b { color: #6366f1; margin-left: 4px; } .t-chip.zero { color: #94a3b8; } .t-chip.on { background: #4f46e5; color: #fff; border-color: #4f46e5; } .t-chip.on b { color: #e0e7ff; }
     .t-stats b { display: block; font-size: 15px; color: #0f172a; } .t-stats span { font-size: 10.5px; color: #64748b; }
 </style>
 @endpush
@@ -83,6 +86,7 @@
                 <button type="button" id="t-close" style="color:#94a3b8;font-size:20px">&times;</button>
             </div>
             <div class="t-stats" id="t-stats"></div>
+            <div class="t-chips" id="t-chips"></div>
             <div class="t-filters">
                 <input id="t-q" placeholder="Axtar...">
                 <select id="t-status"><option value="">Bütün statuslar</option></select>
@@ -568,9 +572,11 @@ async function loadTasks() {
     if (!tMeta) {
         const sSel = document.getElementById('t-status'), cSel = document.getElementById('t-company');
         Object.entries(j.statuses).forEach(([k, v]) => sSel.add(new Option(v, k)));
-        j.companies.forEach(c => cSel.add(new Option(c, c)));
+        j.companies.forEach(c => cSel.add(new Option(`${c.name} (${c.total})`, c.name)));
         tMeta = true;
     }
+    document.getElementById('t-chips').innerHTML = j.companies.map(c =>
+        `<span class="t-chip ${c.total ? '' : 'zero'} ${tf.company === c.name ? 'on' : ''}" data-company="${esc(c.name)}" title="Açıq: ${c.open} · Bitən: ${c.done}">${esc(c.name)}<b>${c.done}/${c.total}</b></span>`).join('');
     document.getElementById('t-stats').innerHTML = `<div><b>${j.stats.total}</b><span>Cəmi</span></div><div><b>${j.stats.open}</b><span>Açıq</span></div><div><b>${j.stats.today}</b><span>Bu gün</span></div><div><b>${esc(j.stats.avg)}</b><span>Orta müddət</span></div>`;
     tList.innerHTML = j.tasks.length ? j.tasks.map(t => `
         <div class="t-card" data-id="${t.id}">
@@ -607,6 +613,11 @@ document.querySelectorAll('[data-open-tasks]').forEach(b => b.addEventListener('
 document.getElementById('t-close').onclick = closeTasks;
 document.getElementById('t-status').onchange = e => { tf.status = e.target.value; loadTasks(); };
 document.getElementById('t-company').onchange = e => { tf.company = e.target.value; loadTasks(); };
+document.getElementById('t-chips').addEventListener('click', e => {
+    const chip = e.target.closest('[data-company]'); if (!chip) return;
+    tf.company = tf.company === chip.dataset.company ? '' : chip.dataset.company;
+    document.getElementById('t-company').value = tf.company; loadTasks();
+});
 let qDeb; document.getElementById('t-q').oninput = e => { clearTimeout(qDeb); qDeb = setTimeout(() => { tf.q = e.target.value; loadTasks(); }, 350); };
 tList.addEventListener('click', e => {
     if (e.target.closest('select')) return;

@@ -40,7 +40,7 @@ class AiOfficeController extends Controller
                 'today' => AiTask::whereDate('received_at', today())->count(),
                 'avg'   => AiTask::humanMinutes($avg),
             ],
-            'companies' => AiTask::distinct()->orderBy('company')->pluck('company'),
+            'companies' => $this->companyList(),
             'statuses'  => AiTask::STATUSES,
             'tasks'     => $q->limit(150)->get()->map(fn (AiTask $t) => [
                 'id'        => $t->id,
@@ -59,6 +59,33 @@ class AiOfficeController extends Controller
                 'waiting'   => !$t->completed_at && $t->received_at ? $t->received_at->diffForHumans(null, true) : null,
             ]),
         ]);
+    }
+
+    /**
+     * Bütün şirkət və müəssisələr: agentlərin xidmət etdiyi siyahı + tapşırıqlarda keçənlər.
+     * Hər biri üçün cəmi / açıq / bitən sayı (tapşırığı olmayanlar da 0 ilə görünür).
+     */
+    private function companyList(): array
+    {
+        $names = AiAgent::where('active', true)->get()
+            ->flatMap(fn (AiAgent $a) => $a->companies ?? [])
+            ->reject(fn ($c) => $c === 'Bütün layihələr');
+
+        $counts = AiTask::selectRaw("company, count(*) total, sum(status in ('yeni','icrada','gozleyir')) open, sum(status = 'bitdi') done")
+            ->groupBy('company')->get()->keyBy('company');
+
+        // affidacons.com ↔ AFFIDACONS, rspos.az ↔ RS POS kimi domen təkrarlarını at (tapşırığı yoxdursa)
+        $key   = fn ($s) => preg_replace('/[^a-z0-9]/', '', mb_strtolower(preg_replace('/\.[a-z]{2,4}$/i', '', $s)));
+        $plain = $names->reject(fn ($c) => str_contains($c, '.'))->map($key)->all();
+        $names = $names->reject(fn ($c) => str_contains($c, '.') && in_array($key($c), $plain, true) && !isset($counts[$c]));
+
+        return $names->merge($counts->keys())->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values()
+            ->map(fn ($c) => [
+                'name'  => $c,
+                'total' => (int) ($counts[$c]->total ?? 0),
+                'open'  => (int) ($counts[$c]->open ?? 0),
+                'done'  => (int) ($counts[$c]->done ?? 0),
+            ])->all();
     }
 
     /** 3D ofis üçün canlı vəziyyət (hər 20 saniyədən bir sorğulanır) */
