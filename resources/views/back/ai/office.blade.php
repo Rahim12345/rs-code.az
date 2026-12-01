@@ -473,19 +473,22 @@ function makeFlag(tex, x, z) {
     sleeve.material.color.set(0xb98d1f); sleeve.position.set(0, FLAG_POLE + 0.12 - FLAG_H / 2, 0); g.add(sleeve);
     flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, Lf: FLAG_H * ftx.userData.aspect });
 }
-const FLAG_POLE = 3.6, FLAG_H = 0.8;                 // FLAG_H: bayrağın eni (dirək boyunca)
+const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.62;   // FLAG_VIS: sallanan hissənin görünən eni                 // FLAG_H: bayrağın eni (dirək boyunca)
 makeFlag(AZ_FLAG, -10.6, -16.4);
 makeFlag(RS_FLAG, 6.0, -16.4);
 function waveFlags(t) {
+    // Otaqda külək yoxdur: eni dirəyə tikili, parça dirəkdən dərhal aşağı əyilib şaquli sallanır (zolaqlar şaquli düşür)
     flags.forEach(f => {
-        const p = f.geo.attributes.position.array;
+        const p = f.geo.attributes.position.array, WV = FLAG_VIS;
         for (let i = 0; i < p.length; i += 3) {
-            const u = f.base[i], v = -f.base[i + 1];                                        // u: dirəkdən fly-a, v: eni boyunca (dirək üzrə)
-            const d = u * f.Lf;
-            const sway = Math.sin(t * 0.6 + f.phase) * 0.012 * u;
-            p[i] = 0.72 * (1 - Math.exp(-2.2 * u)) + 0.04 + v * 0.1 * u;                      // aşağıya doğru yelpik kimi açılır
-            p[i + 1] = -v * FLAG_H - d * 0.9;                                                // fly ağırlıqla aşağı sallanır
-            p[i + 2] = Math.sin(u * Math.PI * 2.6 + v * 1.4) * 0.09 * Math.min(1, u * 2) + sway;   // yumşaq qırışlar
+            const u = f.base[i], v = -f.base[i + 1];                                        // u: dirəkdən fly-a, v: eni (dirək boyunca)
+            const d = u * f.Lf, k = Math.min(1, u / 0.14), s = k * k * (3 - 2 * k);           // dirək yanında əyilmə
+            const hx = d, hy = -v * FLAG_H;                                                  // dirəkdəki vəziyyət
+            const gx = 0.05 + (1 - v) * WV * (0.55 + 0.45 * Math.min(1, u * 1.6)), gy = -FLAG_H * 0.25 - d * 1.2;   // sallanmış vəziyyət: yuxarıda yığılıb, aşağıda açılır
+            p[i] = hx + (gx - hx) * s;
+            p[i + 1] = hy + (gy - hy) * s;
+            p[i + 2] = Math.sin(v * Math.PI * 4 + 0.4) * 0.06 * s * (0.5 + 0.5 * u)          // şaquli yumşaq qırışlar
+                     + Math.sin(t * 0.5 + f.phase) * 0.004 * u;                             // demək olar tərpənmir
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
