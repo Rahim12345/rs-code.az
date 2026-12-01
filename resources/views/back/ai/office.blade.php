@@ -2,6 +2,7 @@
 @section('title', '3D Ofis')
 
 @push('styles')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css">
 <style>
     #office-wrap { position: relative; height: calc(100vh - 150px); min-height: 520px; border-radius: 16px; overflow: hidden; background: #070d1a; }
     #office-wrap:fullscreen { height: 100vh; border-radius: 0; }
@@ -46,6 +47,14 @@
     .t-chips { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; scrollbar-width: thin; }
     .t-chip { flex: none; font-size: 11.5px; border: 1px solid #e2e8f0; background: #fff; color: #334155; border-radius: 999px; padding: 3px 10px; white-space: nowrap; cursor: pointer; }
     .t-chip b { color: #6366f1; margin-left: 4px; } .t-chip.zero { color: #94a3b8; } .t-chip.on { background: #4f46e5; color: #fff; border-color: #4f46e5; } .t-chip.on b { color: #e0e7ff; }
+    #tasks-drawer .select2-container { width: 100% !important; font-size: 12.5px; }
+    #tasks-drawer .select2-container--default .select2-selection--single { height: 32px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    #tasks-drawer .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 30px; color: #0f172a; padding-left: 8px; }
+    #tasks-drawer .select2-container--default .select2-selection--single .select2-selection__arrow { height: 30px; }
+    .select2-dropdown { border-color: #cbd5e1; border-radius: 8px; font-size: 12.5px; z-index: 100000; }
+    .select2-results__option .cnt { float: right; color: #94a3b8; font-size: 11px; }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] { background: #4f46e5; }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] .cnt { color: #e0e7ff; }
     .t-stats b { display: block; font-size: 15px; color: #0f172a; } .t-stats span { font-size: 10.5px; color: #64748b; }
 </style>
 @endpush
@@ -90,7 +99,7 @@
             <div class="t-filters">
                 <input id="t-q" placeholder="Axtar...">
                 <select id="t-status"><option value="">Bütün statuslar</option></select>
-                <select id="t-company"><option value="">Bütün şirkətlər</option></select>
+                <select id="t-company"><option value=""></option></select>
             </div>
         </header>
         <div id="tasks-list"></div>
@@ -607,7 +616,14 @@ async function loadTasks() {
     if (!tMeta) {
         const sSel = document.getElementById('t-status'), cSel = document.getElementById('t-company');
         Object.entries(j.statuses).forEach(([k, v]) => sSel.add(new Option(v, k)));
-        j.companies.forEach(c => cSel.add(new Option(`${c.name} (${c.total})`, c.name)));
+        j.companies.forEach(c => { const op = new Option(c.name, c.name); op.dataset.total = c.total; op.dataset.done = c.done; cSel.add(op); });
+        const fmt = o => o.id ? window.jQuery(`<span>${esc(o.text)}<span class="cnt">${o.element.dataset.done}/${o.element.dataset.total}</span></span>`) : o.text;
+        const $c = window.jQuery(cSel).select2({
+            placeholder: 'Bütün şirkətlər', allowClear: true, width: '100%',
+            dropdownParent: window.jQuery(drawer), templateResult: fmt,
+            language: { noResults: () => 'Tapılmadı', searching: () => 'Axtarılır…' },
+        });
+        $c.on('change', () => { tf.company = cSel.value; loadTasks(); });
         tMeta = true;
     }
     document.getElementById('t-chips').innerHTML = j.companies.map(c =>
@@ -647,11 +663,10 @@ function closeTasks() { drawer.classList.remove('open'); clearInterval(tTimer); 
 document.querySelectorAll('[data-open-tasks]').forEach(b => b.addEventListener('click', () => openTasks()));
 document.getElementById('t-close').onclick = closeTasks;
 document.getElementById('t-status').onchange = e => { tf.status = e.target.value; loadTasks(); };
-document.getElementById('t-company').onchange = e => { tf.company = e.target.value; loadTasks(); };
 document.getElementById('t-chips').addEventListener('click', e => {
     const chip = e.target.closest('[data-company]'); if (!chip) return;
     tf.company = tf.company === chip.dataset.company ? '' : chip.dataset.company;
-    document.getElementById('t-company').value = tf.company; loadTasks();
+    window.jQuery('#t-company').val(tf.company).trigger('change.select2'); loadTasks();
 });
 let qDeb; document.getElementById('t-q').oninput = e => { clearTimeout(qDeb); qDeb = setTimeout(() => { tf.q = e.target.value; loadTasks(); }, 350); };
 tList.addEventListener('click', e => {
@@ -764,3 +779,7 @@ renderer.setAnimationLoop(() => {
 });
 </script>
 @endsection
+
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+@endpush
