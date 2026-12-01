@@ -78,6 +78,12 @@ class AiTaskApiController extends Controller
 
     private function resolveAgent(array $data): array
     {
+        // ISO vaxtları (məs. ...Z / UTC) tətbiqin saat qurşağına (Asia/Baku) çevir
+        foreach (['received_at', 'started_at', 'completed_at'] as $f) {
+            if (!empty($data[$f])) {
+                $data[$f] = \Illuminate\Support\Carbon::parse($data[$f])->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
+            }
+        }
         if (!empty($data['agent'])) {
             $data['agent_id'] = AiAgent::where('slug', $data['agent'])->value('id');
         }

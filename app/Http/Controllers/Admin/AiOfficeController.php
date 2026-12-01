@@ -15,6 +15,52 @@ class AiOfficeController extends Controller
         ]);
     }
 
+    /** Yan panel (off-canvas) üçün tapşırıqlar siyahısı və statistika */
+    public function tasks(\Illuminate\Http\Request $request)
+    {
+        $q = AiTask::with('agent:id,name,role,color')->latest('received_at')->latest('id');
+        foreach (['status' => 'status', 'company' => 'company', 'agent' => 'agent_id'] as $param => $col) {
+            if ($v = $request->query($param)) {
+                $q->where($col, $v);
+            }
+        }
+        if ($term = trim((string) $request->query('q'))) {
+            $q->where(fn ($w) => $w->where('title', 'like', "%{$term}%")
+                ->orWhere('request', 'like', "%{$term}%")
+                ->orWhere('client_name', 'like', "%{$term}%"));
+        }
+
+        $done = AiTask::where('status', 'bitdi')->whereNotNull('received_at')->whereNotNull('completed_at')->get(['received_at', 'completed_at']);
+        $avg  = $done->count() ? (int) round($done->avg(fn ($t) => $t->received_at->diffInMinutes($t->completed_at))) : null;
+
+        return response()->json([
+            'stats' => [
+                'total' => AiTask::count(),
+                'open'  => AiTask::whereIn('status', ['yeni', 'icrada', 'gozleyir'])->count(),
+                'today' => AiTask::whereDate('received_at', today())->count(),
+                'avg'   => AiTask::humanMinutes($avg),
+            ],
+            'companies' => AiTask::distinct()->orderBy('company')->pluck('company'),
+            'statuses'  => AiTask::STATUSES,
+            'tasks'     => $q->limit(150)->get()->map(fn (AiTask $t) => [
+                'id'        => $t->id,
+                'company'   => $t->company,
+                'client'    => $t->client_name,
+                'channel'   => AiTask::CHANNELS[$t->channel] ?? $t->channel,
+                'title'     => $t->title,
+                'request'   => $t->request,
+                'result'    => $t->result,
+                'status'    => $t->status,
+                'priority'  => $t->priority,
+                'agent'     => $t->agent ? ['id' => $t->agent->id, 'name' => $t->agent->name, 'role' => $t->agent->role, 'color' => $t->agent->color] : null,
+                'received'  => optional($t->received_at)->format('d.m H:i'),
+                'completed' => optional($t->completed_at)->format('d.m H:i'),
+                'duration'  => $t->completed_at ? AiTask::humanMinutes($t->totalMinutes()) : null,
+                'waiting'   => !$t->completed_at && $t->received_at ? $t->received_at->diffForHumans(null, true) : null,
+            ]),
+        ]);
+    }
+
     /** 3D ofis üçün canlı vəziyyət (hər 20 saniyədən bir sorğulanır) */
     public function state()
     {

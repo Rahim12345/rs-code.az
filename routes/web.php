@@ -88,12 +88,13 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::post('/delete-contact',  'App\Http\Controllers\Admin\ContactAdminController@delete');
 
     // AI komanda — tapşırıqlar və 3D ofis
-    Route::get('/ai-tasks',              'App\Http\Controllers\Admin\AiTaskController@index');
+    Route::get('/ai-tasks', static fn () => redirect('/admin/ai-office?tasks=1' . (request('agent') ? '&agent=' . (int) request('agent') : '')));
     Route::post('/ai-tasks',             'App\Http\Controllers\Admin\AiTaskController@store');
     Route::post('/ai-tasks/{task}',      'App\Http\Controllers\Admin\AiTaskController@update');
     Route::post('/ai-tasks/{task}/delete','App\Http\Controllers\Admin\AiTaskController@destroy');
     Route::get('/ai-office',             'App\Http\Controllers\Admin\AiOfficeController@index');
     Route::get('/ai-office/state',       'App\Http\Controllers\Admin\AiOfficeController@state');
+    Route::get('/ai-office/tasks',       'App\Http\Controllers\Admin\AiOfficeController@tasks');
 
     Route::get('/brifs',              'App\Http\Controllers\Admin\BrifAdminController@index');
     Route::get('/brifs/{type}/{id}',  'App\Http\Controllers\Admin\BrifAdminController@show');

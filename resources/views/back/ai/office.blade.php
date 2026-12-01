@@ -3,56 +3,94 @@
 
 @push('styles')
 <style>
-    #office-wrap { position: relative; height: calc(100vh - 150px); min-height: 520px; border-radius: 16px; overflow: hidden; background: #0b1220; }
+    #office-wrap { position: relative; height: calc(100vh - 150px); min-height: 520px; border-radius: 16px; overflow: hidden; background: #070d1a; }
+    #office-wrap:fullscreen { height: 100vh; border-radius: 0; }
     #office-canvas { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
     .agent-label { pointer-events: auto; cursor: pointer; transform: translateY(-6px); text-align: center; font-family: Inter, sans-serif; user-select: none; }
-    .agent-label .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(15, 23, 42, .82); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(4px); }
-    .agent-label .role { display: block; margin-top: 3px; font-size: 10px; max-width: 130px; margin-left: auto; margin-right: auto; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+    .agent-label .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(15, 23, 42, .84); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(4px); }
+    .agent-label.founder .tag { background: linear-gradient(135deg, #a16207, #facc15); color: #1c1917; border-color: #fde68a; }
+    .agent-label .role { display: block; margin-top: 3px; font-size: 10px; max-width: 150px; margin-left: auto; margin-right: auto; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; white-space: nowrap; text-shadow: 0 1px 3px #000; }
     .agent-label .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
     .agent-label .dot.busy { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: pulse 1.2s infinite; }
     .agent-label .dot.queued { background: #38bdf8; }
     .agent-label .dot.idle { background: #22c55e; }
     .dept-label { font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; pointer-events: none; }
+    .ny-sign { font-family: Inter, sans-serif; font-size: 20px; font-weight: 800; color: #fde68a; text-shadow: 0 0 12px rgba(250,204,21,.7); white-space: nowrap; pointer-events: none; }
     @keyframes pulse { 50% { opacity: .35; } }
-    #agent-panel { position: absolute; z-index: 20; top: 16px; right: 16px; width: 320px; max-height: calc(100% - 32px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding: 18px; display: none; }
-    #office-legend { position: absolute; z-index: 10; left: 16px; bottom: 16px; background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12px; line-height: 1.8; }
-    #office-hint { position: absolute; z-index: 10; left: 16px; top: 16px; background: rgba(15,23,42,.75); color: #cbd5e1; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
-    #office-tools { position: absolute; z-index: 10; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+
+    .ov { position: absolute; z-index: 10; }
+    #office-hint { left: 16px; top: 16px; background: rgba(15,23,42,.75); color: #cbd5e1; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+    #office-legend { left: 16px; bottom: 16px; background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12px; line-height: 1.8; }
+    #office-tools { right: 16px; bottom: 16px; display: flex; gap: 8px; }
     #office-tools button { display: inline-flex; align-items: center; gap: 7px; background: rgba(15,23,42,.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; }
-    #office-tools button:hover { background: rgba(79,70,229,.9); }
-    #office-tools button.on { background: rgba(79,70,229,.9); border-color: rgba(165,180,252,.6); }
-    #office-fs-clock { display: none; position: absolute; z-index: 10; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
-    #office-wrap:fullscreen { height: 100vh; border-radius: 0; }
+    #office-tools button:hover, #office-tools button.on { background: rgba(79,70,229,.9); border-color: rgba(165,180,252,.6); }
+    #office-fs-clock { display: none; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
     #office-wrap:fullscreen #office-fs-clock { display: block; }
+
+    #agent-panel { position: absolute; z-index: 20; top: 16px; right: 16px; width: 320px; max-height: calc(100% - 90px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding: 18px; display: none; }
+
+    /* Off-canvas: tapşırıqlar */
+    #tasks-drawer { position: absolute; z-index: 30; top: 0; right: 0; height: 100%; width: min(520px, 100%); background: #f8fafc; box-shadow: -20px 0 50px rgba(0,0,0,.4); transform: translateX(105%); transition: transform .3s ease; display: flex; flex-direction: column; }
+    #tasks-drawer.open { transform: none; }
+    #tasks-drawer header { padding: 16px 18px 12px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+    #tasks-list { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+    .t-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    .t-card.open-card { border-color: #a5b4fc; }
+    .t-badge { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 2px 8px; border: 1px solid; }
+    .st-yeni { background:#f0f9ff; color:#0369a1; border-color:#bae6fd } .st-icrada { background:#fffbeb; color:#b45309; border-color:#fde68a }
+    .st-gozleyir { background:#f1f5f9; color:#475569; border-color:#e2e8f0 } .st-bitdi { background:#ecfdf5; color:#047857; border-color:#a7f3d0 } .st-legv { background:#fef2f2; color:#b91c1c; border-color:#fecaca }
+    .t-filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+    .t-filters select, .t-filters input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 8px; font-size: 12.5px; background: #fff; }
+    .t-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .t-stats div { background: #f1f5f9; border-radius: 8px; padding: 6px; text-align: center; }
+    .t-stats b { display: block; font-size: 15px; color: #0f172a; } .t-stats span { font-size: 10.5px; color: #64748b; }
 </style>
 @endpush
 
 @section('content')
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div>
-        <h1 class="text-xl font-bold text-gray-900">RS-CODE AI — 3D Ofis</h1>
-        <p class="text-sm text-gray-500 mt-0.5">Şöbələr, agentlər və onların canlı işi (hər 20 saniyədə yenilənir)</p>
+        <h1 class="text-xl font-bold text-gray-900">RS-CODE AI — 3D Ofis 🎄</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Şöbələr, agentlər və canlı iş; boş agentlər istirahət zonasında (hər 20 saniyədə yenilənir)</p>
     </div>
     <div class="flex items-center gap-3">
         <span class="text-xs text-gray-400">Yenilənib: <span id="office-time">—</span></span>
-        <a href="/admin/ai-tasks" class="btn-outline"><i class="fa-solid fa-list-check"></i> Tapşırıqlar</a>
+        <button type="button" class="btn-primary" data-open-tasks><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
     </div>
 </div>
 
 <div id="office-wrap">
     <div id="office-canvas"></div>
-    <div id="office-hint"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı</div>
-    <div id="office-legend">
+    <div id="office-hint" class="ov"><i class="fa-solid fa-computer-mouse"></i> Sürüşdür: fırlat · təkər: yaxınlaş · agentə klik: ətraflı</div>
+    <div id="office-legend" class="ov">
         <div><span style="color:#f59e0b">●</span> İşləyir</div>
         <div><span style="color:#38bdf8">●</span> Növbədə tapşırıq var</div>
-        <div><span style="color:#22c55e">●</span> Boşdur</div>
+        <div><span style="color:#22c55e">●</span> Boşdur — istirahət edir</div>
     </div>
-    <div id="agent-panel"></div>
-    <div id="office-fs-clock">RS-CODE AI · <span id="office-fs-time">—</span></div>
-    <div id="office-tools">
+    <div id="office-fs-clock" class="ov">🎄 RS-CODE AI · <span id="office-fs-time">—</span></div>
+    <div id="office-tools" class="ov">
+        <button type="button" data-open-tasks><i class="fa-solid fa-list-check"></i> Tapşırıqlar</button>
+        <button type="button" id="btn-snow" class="on" title="Qar"><i class="fa-regular fa-snowflake"></i> Qar</button>
         <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
         <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
     </div>
+    <div id="agent-panel"></div>
+
+    <aside id="tasks-drawer" aria-label="Tapşırıqlar">
+        <header>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:16px;font-weight:700;color:#0f172a">Tapşırıqlar <span id="t-agent-name" style="font-weight:500;color:#6366f1"></span></div>
+                <button type="button" id="t-close" style="color:#94a3b8;font-size:20px">&times;</button>
+            </div>
+            <div class="t-stats" id="t-stats"></div>
+            <div class="t-filters">
+                <input id="t-q" placeholder="Axtar...">
+                <select id="t-status"><option value="">Bütün statuslar</option></select>
+                <select id="t-company"><option value="">Bütün şirkətlər</option></select>
+            </div>
+        </header>
+        <div id="tasks-list"></div>
+    </aside>
 </div>
 
 <script type="importmap">
@@ -67,224 +105,448 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const DEPTS = @json($departments);
-// Şöbə zonaları: mərkəz (x,z), sütun sayı, döşəmə rəngi
+const CSRF = document.querySelector('meta[name="csrf-token"]').content;
 const ZONES = {
-    rehberlik: { x: 0,   z: -9.5, cols: 2, floor: 0x3b2f1e, glass: true },
-    destek:    { x: -15, z: 3,    cols: 3, floor: 0x12324a },
-    mehsul:    { x: 0,   z: 3,    cols: 3, floor: 0x0f3b2e },
-    marketinq: { x: 14,  z: 3,    cols: 2, floor: 0x3a1631 },
-    texniki:   { x: 14,  z: -9,   cols: 2, floor: 0x2a2147 },
+    rehberlik: { x: 0,   z: -10,  cols: 3, floor: 0x3b2f1e, glass: true },
+    destek:    { x: -16, z: 1.5,  cols: 3, floor: 0x12324a },
+    mehsul:    { x: 0,   z: 1.5,  cols: 3, floor: 0x0f3b2e },
+    marketinq: { x: 15,  z: 1.5,  cols: 2, floor: 0x3a1631 },
+    texniki:   { x: 15,  z: -10,  cols: 2, floor: 0x2a2147 },
 };
-const SX = 4.3, SZ = 4.2; // masalar arası məsafə
+const SX = 4.3, SZ = 4.2;
+const CORRIDOR_Z = 9.6;
 
 const wrap = document.getElementById('office-wrap');
 const box = document.getElementById('office-canvas');
 const panel = document.getElementById('agent-panel');
 
-// ── Səhnə ──
+// ───────────────────────── Səhnə ─────────────────────────
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1220);
-scene.fog = new THREE.Fog(0x0b1220, 45, 90);
-
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-camera.position.set(0, 31, 34);
-
+scene.background = new THREE.Color(0x070d1a);
+scene.fog = new THREE.Fog(0x070d1a, 55, 110);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 220);
+camera.position.set(0, 38, 50);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 box.appendChild(renderer.domElement);
-
 const labels = new CSS2DRenderer();
-labels.domElement.style.position = 'absolute';
-labels.domElement.style.inset = '0';
-labels.domElement.style.pointerEvents = 'none';
+Object.assign(labels.domElement.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
 box.appendChild(labels.domElement);
-
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0, -2);
+controls.target.set(0, 0, 1);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2.15;
-controls.minDistance = 8;
-controls.maxDistance = 60;
+controls.minDistance = 8; controls.maxDistance = 75;
 
-scene.add(new THREE.HemisphereLight(0xbfd7ff, 0x1a1a2e, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 1.1);
-sun.position.set(12, 28, 14);
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
+scene.add(new THREE.HemisphereLight(0xbfd7ff, 0x1a1a2e, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+sun.position.set(14, 30, 16); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 30, bottom: -30 });
 scene.add(sun);
 
-// ── Bina ──
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(64, 38), mat(0x1e293b));
-floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
-scene.add(floor);
-const grid = new THREE.GridHelper(64, 32, 0x334155, 0x253246);
-grid.position.y = 0.01; scene.add(grid);
+const glow = (c, i = 1) => new THREE.MeshStandardMaterial({ color: c, emissive: new THREE.Color(c), emissiveIntensity: i });
+const add = (geo, m, x, y, z, parent = scene) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o; };
 
-// arxa və yan divarlar
+// döşəmə, divarlar
+const W = 70, D = 42;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(0x1e293b));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(W, 35, 0x334155, 0x223047); grid.position.y = 0.01; scene.add(grid);
 const wallMat = mat(0x22304a);
-[[0, 2, -19, 64, 4, 0.3], [-32, 2, 0, 0.3, 4, 38], [32, 2, 0, 0.3, 4, 38]].forEach(([x, y, z, w, h, d]) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-    m.position.set(x, y, z); m.receiveShadow = true; scene.add(m);
-});
-// divarda loqo lövhəsi
-const sign = document.createElement('div');
-sign.className = 'dept-label';
-sign.style.cssText = 'font-size:22px;color:#34d399;letter-spacing:.2em';
-sign.textContent = 'RS-CODE AI';
-const signObj = new CSS2DObject(sign); signObj.position.set(0, 3.2, -18.7); scene.add(signObj);
+[[0, 2, -D / 2, W, 4, 0.3], [-W / 2, 2, 0, 0.3, 4, D], [W / 2, 2, 0, 0.3, 4, D]].forEach(([x, y, z, w, h, d]) => add(new THREE.BoxGeometry(w, h, d), wallMat, x, y, z));
 
-function addLabel(text, x, z) {
-    const el = document.createElement('div'); el.className = 'dept-label'; el.textContent = text;
-    const o = new CSS2DObject(el); o.position.set(x, 0.05, z); scene.add(o);
+function addLabel(html, x, y, z, cls = 'dept-label') {
+    const el = document.createElement('div'); el.className = cls; el.innerHTML = html;
+    const o = new CSS2DObject(el); o.position.set(x, y, z); scene.add(o); return o;
 }
+addLabel('RS-CODE AI', 0, 3.4, -D / 2 + 0.3, 'dept-label').element.style.cssText = 'font-size:22px;color:#34d399;letter-spacing:.2em';
+addLabel('🎄 Yeni iliniz mübarək — 2027! 🎄', 0, 2.4, -D / 2 + 0.3, 'ny-sign');
 
-function zoneSize(n, cols) {
-    const rows = Math.max(1, Math.ceil(n / cols));
-    return { w: cols * SX + 1.4, d: rows * SZ + 1.6, rows };
+// ───────────────────────── Yeni il bəzəyi ─────────────────────────
+const blinkers = [];   // {mesh, phase, speed}
+// girlyand — arxa və yan divarlar
+const bulbGeo = new THREE.SphereGeometry(0.13, 10, 8);
+function garland(x1, z1, x2, z2, n) {
+    for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const m = new THREE.Mesh(bulbGeo, glow(0xffffff, 1.4));
+        m.position.set(x1 + (x2 - x1) * t, 3.55 - Math.sin(t * Math.PI * (n / 4)) ** 2 * 0.35, z1 + (z2 - z1) * t);
+        scene.add(m); blinkers.push({ mesh: m, phase: i * 0.7, hue: (i % 5) / 5 });
+    }
 }
+garland(-W / 2 + 0.5, -D / 2 + 0.4, W / 2 - 0.5, -D / 2 + 0.4, 70);
+garland(-W / 2 + 0.4, -D / 2 + 0.5, -W / 2 + 0.4, D / 2 - 0.5, 40);
+garland(W / 2 - 0.4, -D / 2 + 0.5, W / 2 - 0.4, D / 2 - 0.5, 40);
 
-// ── Mebel və agent ──
-const skin = mat(0xf1c6a0, { roughness: 0.6 });
-const deskMat = mat(0x8b6b4a, { roughness: 0.5 });
-const metal = mat(0x2b2f36, { metalness: 0.6, roughness: 0.4 });
-const chairMat = mat(0x111827);
-
-function makeDesk() {
-    const g = new THREE.Group();
-    const top = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 1.1), deskMat);
-    top.position.y = 0.78; top.castShadow = top.receiveShadow = true; g.add(top);
-    [[-1, -0.45], [1, -0.45], [-1, 0.45], [1, 0.45]].forEach(([x, z]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.78, 0.07), metal);
-        leg.position.set(x, 0.39, z); g.add(leg);
+// yolka
+const TREE = { x: 0, z: 13.2 };
+(function tree() {
+    const g = new THREE.Group(); g.position.set(TREE.x, 0, TREE.z); scene.add(g);
+    add(new THREE.CylinderGeometry(0.35, 0.45, 0.9, 12), mat(0x5b3a1e), 0, 0.45, 0, g);
+    const green = mat(0x14532d, { roughness: 0.9 });
+    [[2.6, 2.4, 1.9], [2.0, 2.1, 3.3], [1.4, 1.8, 4.5], [0.8, 1.3, 5.5]].forEach(([r, h, y]) => add(new THREE.ConeGeometry(r, h, 16), green, 0, y, 0, g));
+    const star = add(new THREE.OctahedronGeometry(0.42), glow(0xfacc15, 2.2), 0, 6.45, 0, g);
+    blinkers.push({ mesh: star, phase: 0, star: true });
+    const cols = [0xef4444, 0xfacc15, 0x38bdf8, 0xf472b6, 0xa78bfa, 0x22c55e];
+    for (let i = 0; i < 46; i++) {
+        const lvl = Math.random(); const y = 1.2 + lvl * 4.6; const r = (1 - lvl) * 2.35 + 0.25;
+        const a = Math.random() * Math.PI * 2;
+        const m = add(new THREE.SphereGeometry(0.14, 10, 8), glow(cols[i % cols.length], 1.2), Math.cos(a) * r, y, Math.sin(a) * r, g);
+        blinkers.push({ mesh: m, phase: Math.random() * 6, ornament: true });
+    }
+    // hədiyyələr
+    [[1.6, 0.9, 0xdc2626], [-1.5, 1.1, 0x2563eb], [0.4, -1.8, 0x16a34a], [-0.9, -1.5, 0xa21caf], [1.9, -0.8, 0xd97706]].forEach(([x, z, c], i) => {
+        const s = 0.55 + (i % 3) * 0.15;
+        const b = add(new THREE.BoxGeometry(s, s, s), mat(c, { roughness: 0.5 }), x, s / 2, z, g);
+        add(new THREE.BoxGeometry(s + 0.02, s + 0.02, 0.1), mat(0xfde68a), 0, 0, 0, b);
+        add(new THREE.BoxGeometry(0.1, s + 0.02, s + 0.02), mat(0xfde68a), 0, 0, 0, b);
     });
+})();
+
+// ───────────────────────── Bayraqlar (Founder kabinetinin arxasında) ─────────────────────────
+function flagTexture(draw) {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 300;
+    draw(c.getContext('2d'), c.width, c.height);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; return tx;
+}
+function star8(ctx, cx, cy, R, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8; const rr = i % 2 ? r : R; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fill();
+}
+const AZ_FLAG = flagTexture((ctx, w, h) => {
+    ctx.fillStyle = '#00B5E2'; ctx.fillRect(0, 0, w, h / 3);
+    ctx.fillStyle = '#EF3340'; ctx.fillRect(0, h / 3, w, h / 3);
+    ctx.fillStyle = '#509E2F'; ctx.fillRect(0, 2 * h / 3, w, h / 3);
+    const cx = w / 2 - 14, cy = h / 2;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 45, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#EF3340'; ctx.beginPath(); ctx.arc(cx + 11, cy, 37, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; star8(ctx, cx + 52, cy, 22, 10);
+});
+const RS_FLAG = flagTexture((ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#0F4A3A'); g.addColorStop(1, '#06231B');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#D9E4DF'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(150, h / 2, 105, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(150, h / 2, 88, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = '800 78px Montserrat, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('RS', 150, h / 2 - 8);
+    ctx.fillStyle = '#34D399'; ctx.fillRect(110, h / 2 + 32, 80, 5);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = '800 72px Montserrat, Arial, sans-serif'; ctx.fillText('RS Code', 290, h / 2 - 22);
+    ctx.fillStyle = '#A7F3D0'; ctx.font = '600 26px Montserrat, Arial, sans-serif'; ctx.fillText('Rəqəmsal həllər', 292, h / 2 + 38);
+});
+const flags = [];
+const FLAG_W = 3.4;
+function makeFlag(tex, x, z) {
+    const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+    add(new THREE.CylinderGeometry(0.07, 0.09, 6.2, 12), mat(0xd1d5db, { metalness: .8, roughness: .25 }), 0, 3.1, 0, g);
+    add(new THREE.SphereGeometry(0.14, 12, 10), glow(0xfacc15, 0.6), 0, 6.25, 0, g);
+    add(new THREE.CylinderGeometry(0.35, 0.45, 0.18, 16), mat(0x374151, { metalness: .5 }), 0, 0.09, 0, g);
+    const geo = new THREE.PlaneGeometry(FLAG_W, FLAG_W / 2, 28, 14);
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
+    cloth.position.set(FLAG_W / 2 + 0.07, 5.3, 0); cloth.castShadow = true; g.add(cloth);
+    flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3 });
+}
+makeFlag(AZ_FLAG, -8.2, -15.4);
+makeFlag(RS_FLAG, 4.8, -15.4);
+function waveFlags(t) {
+    flags.forEach(f => {
+        const p = f.geo.attributes.position.array;
+        for (let i = 0; i < p.length; i += 3) {
+            const u = (f.base[i] + FLAG_W / 2) / FLAG_W; // dirəkdən uzaqlıq 0..1
+            p[i + 2] = Math.sin(f.base[i] * 2.6 - t * 3.2 + f.phase) * 0.16 * u + Math.sin(f.base[i + 1] * 3 + t * 2) * 0.03 * u;
+        }
+        f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
+    });
+}
+
+// qar
+const SNOW_N = 1600;
+const snowGeo = new THREE.BufferGeometry();
+const snowPos = new Float32Array(SNOW_N * 3);
+for (let i = 0; i < SNOW_N; i++) { snowPos[i * 3] = (Math.random() - .5) * W; snowPos[i * 3 + 1] = Math.random() * 16; snowPos[i * 3 + 2] = (Math.random() - .5) * D; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.85, depthWrite: false }));
+scene.add(snow);
+
+// ───────────────────────── İstirahət zonası ─────────────────────────
+const lounge = new THREE.Mesh(new THREE.PlaneGeometry(W - 4, 9), mat(0x1c2a3f, { roughness: 0.95 }));
+lounge.rotation.x = -Math.PI / 2; lounge.position.set(0, 0.015, 15.6); lounge.receiveShadow = true; scene.add(lounge);
+addLabel('İstirahət zonası', 0, 0.05, 20.2);
+
+const FOOS = { x: -10, z: 15 };
+const foos = (() => {
+    const g = new THREE.Group(); g.position.set(FOOS.x, 0, FOOS.z); scene.add(g);
+    add(new THREE.BoxGeometry(2.6, 0.5, 1.5), mat(0x7c2d12), 0, 0.85, 0, g);
+    add(new THREE.BoxGeometry(2.4, 0.04, 1.3), mat(0x15803d), 0, 1.11, 0, g);
+    [[-1.1, -0.6], [1.1, -0.6], [-1.1, 0.6], [1.1, 0.6]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.12, 0.6, 0.12), mat(0x431407), x, 0.3, z, g));
+    const rods = [];
+    [-0.8, -0.27, 0.27, 0.8].forEach((x, i) => {
+        const r = add(new THREE.CylinderGeometry(0.03, 0.03, 2.1, 8), mat(0xd1d5db, { metalness: .8, roughness: .3 }), x, 1.25, 0, g);
+        r.rotation.x = Math.PI / 2;
+        for (let k = -1; k <= 1; k++) add(new THREE.BoxGeometry(0.1, 0.28, 0.08), mat(i % 2 ? 0xdc2626 : 0x2563eb), 0, k * 0.4, 0, r);
+        rods.push(r);
+    });
+    const ball = add(new THREE.SphereGeometry(0.06, 10, 8), mat(0xffffff), 0, 1.17, 0, g);
+    return { rods, ball };
+})();
+
+const PS = { x: 10, z: 15.2 };
+const ps = (() => {
+    const g = new THREE.Group(); g.position.set(PS.x, 0, PS.z); scene.add(g);
+    add(new THREE.BoxGeometry(2.4, 0.5, 0.5), mat(0x1f2937), 0, 0.25, -2.1, g);              // TV stendi
+    add(new THREE.BoxGeometry(2.6, 1.5, 0.08), mat(0x0b0f19), 0, 1.35, -2.15, g);             // TV
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.35), new THREE.MeshStandardMaterial({ color: 0x050a14, emissive: new THREE.Color(0x3b82f6), emissiveIntensity: 0.05 }));
+    screen.position.set(0, 1.35, -2.1); g.add(screen);
+    add(new THREE.BoxGeometry(0.5, 0.08, 0.35), mat(0xf8fafc), 0.8, 0.54, -2.05, g);         // konsol
+    const sofa = mat(0x4c1d95, { roughness: 0.9 });
+    add(new THREE.BoxGeometry(2.8, 0.45, 1.0), sofa, 0, 0.32, 0.1, g);
+    add(new THREE.BoxGeometry(2.8, 0.8, 0.25), sofa, 0, 0.75, 0.55, g);
+    add(new THREE.BoxGeometry(0.25, 0.6, 1.0), sofa, -1.4, 0.55, 0.1, g);
+    add(new THREE.BoxGeometry(0.25, 0.6, 1.0), sofa, 1.4, 0.55, 0.1, g);
+    const light = new THREE.PointLight(0x3b82f6, 0, 5); light.position.set(0, 1.4, -1.4); g.add(light);
+    return { screen, light };
+})();
+
+const BAR = { x: -24, z: 15 };
+const bar = (() => {
+    const g = new THREE.Group(); g.position.set(BAR.x, 0, BAR.z); scene.add(g);
+    add(new THREE.BoxGeometry(3.4, 1.05, 0.9), mat(0x78350f, { roughness: 0.5 }), 0, 0.53, 0.6, g);
+    add(new THREE.BoxGeometry(3.6, 0.08, 1.05), mat(0xe7e5e4), 0, 1.09, 0.6, g);
+    add(new THREE.BoxGeometry(0.6, 0.75, 0.5), mat(0x111827, { metalness: .5 }), -1.0, 1.5, 0.75, g);   // qəhvə aparatı
+    add(new THREE.SphereGeometry(0.05, 8, 6), glow(0xef4444, 2), -1.0, 1.7, 0.49, g);
+    add(new THREE.CylinderGeometry(0.22, 0.25, 0.55, 14), mat(0xb91c1c, { metalness: .4 }), 0.2, 1.4, 0.8, g);   // samovar/çaydan
+    for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(0.07, 0.06, 0.14, 10), mat(0xffffff), 0.8 + i * 0.22, 1.2, 0.5, g);
+    addLabel('☕ Qəhvə · Çay', BAR.x, 2.3, BAR.z + 0.6);
+    return g;
+})();
+
+// fəaliyyət yerləri
+const SPOTS = {
+    foos:   { label: '⚽ Stolüstü futbol', stand: true, list: [
+        { x: FOOS.x - 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x + 0.6, z: FOOS.z + 1.15, ry: Math.PI },
+        { x: FOOS.x + 0.6, z: FOOS.z - 1.15, ry: 0 }, { x: FOOS.x - 0.6, z: FOOS.z + 1.15, ry: Math.PI }] },
+    ps:     { label: '🎮 PlayStation oynayır', stand: false, list: [
+        { x: PS.x - 0.65, z: PS.z + 0.05, ry: Math.PI }, { x: PS.x + 0.65, z: PS.z + 0.05, ry: Math.PI }] },
+    coffee: { label: '☕ Qəhvə-çay içir', stand: true, list: [
+        { x: BAR.x - 0.7, z: BAR.z - 0.35, ry: 0 }, { x: BAR.x + 0.7, z: BAR.z - 0.35, ry: 0 }, { x: BAR.x + 1.9, z: BAR.z + 0.6, ry: -Math.PI / 2 }] },
+    tree:   { label: '🎄 Yolkanın yanında', stand: true, list: [
+        { x: TREE.x - 3.2, z: TREE.z + 0.4, ry: Math.PI / 2 }, { x: TREE.x + 3.2, z: TREE.z + 0.4, ry: -Math.PI / 2 }, { x: TREE.x, z: TREE.z + 3.3, ry: Math.PI }] },
+};
+Object.values(SPOTS).forEach(s => s.list.forEach(p => (p.taken = null)));
+
+// ───────────────────────── Masa, kompüter, agent ─────────────────────────
+const skin = mat(0xf1c6a0, { roughness: 0.6 });
+const metal = mat(0x2b2f36, { metalness: 0.6, roughness: 0.4 });
+function makeDesk(founder) {
+    const g = new THREE.Group();
+    const w = founder ? 3.0 : 2.2, dd = founder ? 1.4 : 1.1;
+    add(new THREE.BoxGeometry(w, 0.12, dd), mat(founder ? 0x3f2a14 : 0x8b6b4a, { roughness: 0.45 }), 0, 0.78, 0, g);
+    if (founder) add(new THREE.BoxGeometry(w, 0.72, 0.08), mat(0x3f2a14), 0, 0.4, dd / 2 - 0.05, g);
+    [[-w / 2 + .1, -dd / 2 + .1], [w / 2 - .1, -dd / 2 + .1], [-w / 2 + .1, dd / 2 - .1], [w / 2 - .1, dd / 2 - .1]].forEach(([x, z]) => add(new THREE.BoxGeometry(0.07, 0.78, 0.07), metal, x, 0.39, z, g));
     return g;
 }
-
 function makeComputer(color) {
     const g = new THREE.Group();
-    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.08), metal);
-    stand.position.y = 1.0; g.add(stand);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.7, 0.06), metal);
-    frame.position.y = 1.45; frame.castShadow = true; g.add(frame);
+    add(new THREE.BoxGeometry(0.08, 0.32, 0.08), metal, 0, 1.0, 0, g);
+    add(new THREE.BoxGeometry(1.15, 0.7, 0.06), metal, 0, 1.45, 0, g);
     const screenMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: new THREE.Color(color), emissiveIntensity: 0.15 });
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.6), screenMat);
-    screen.position.set(0, 1.45, 0.035); g.add(screen);
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.03, 0.25), mat(0x374151));
-    kb.position.set(0, 0.86, 0.38); g.add(kb);
-    const light = new THREE.PointLight(new THREE.Color(color), 0, 2.5);
-    light.position.set(0, 1.45, 0.5); g.add(light);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.6), screenMat); screen.position.set(0, 1.45, 0.035); g.add(screen);
+    add(new THREE.BoxGeometry(0.75, 0.03, 0.25), mat(0x374151), 0, 0.86, 0.38, g);
+    const light = new THREE.PointLight(new THREE.Color(color), 0, 2.5); light.position.set(0, 1.45, 0.5); g.add(light);
     return { group: g, screenMat, light };
 }
-
-function makeAgent(color) {
+function makeChair(founder) {
+    const g = new THREE.Group(); const c = mat(founder ? 0x3b0d0d : 0x111827);
+    add(new THREE.BoxGeometry(0.75, 0.1, 0.7), c, 0, 0.55, 0, g);
+    add(new THREE.BoxGeometry(0.75, founder ? 1.2 : 0.85, 0.1), c, 0, founder ? 1.15 : 1.0, -0.38, g);
+    add(new THREE.CylinderGeometry(0.05, 0.05, 0.5), metal, 0, 0.27, 0, g);
+    return g;
+}
+function makePerson(color, founder) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 6, 14), mat(color, { roughness: 0.55 }));
-    body.position.y = 1.15; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 16), skin);
-    head.position.y = 1.85; head.castShadow = true; g.add(head);
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.27, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2.1), mat(0x1f1308));
-    hair.position.y = 1.88; g.add(hair);
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.1, 0.7), chairMat);
-    seat.position.y = 0.55; g.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.1), chairMat);
-    back.position.set(0, 1.0, -0.38); g.add(back);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5), metal);
-    post.position.y = 0.27; g.add(post);
-    return { group: g, body, head };
+    const body = add(new THREE.CapsuleGeometry(0.32, 0.55, 6, 14), mat(founder ? 0x111827 : color, { roughness: 0.55 }), 0, 1.15, 0, g);
+    if (founder) add(new THREE.BoxGeometry(0.12, 0.42, 0.05), mat(0xfacc15), 0, 1.3, 0.31, g); // qalstuk
+    const head = add(new THREE.SphereGeometry(0.26, 20, 16), skin, 0, 1.85, 0, g);
+    add(new THREE.SphereGeometry(0.27, 20, 16, 0, Math.PI * 2, 0, Math.PI / 2.1), mat(0x1f1308), 0, 1.88, -0.01, g);
+    [-0.08, 0.08].forEach(x => add(new THREE.SphereGeometry(0.035, 8, 6), mat(0x0f172a), x, 1.88, 0.235, g));
+    if (!founder) { // Şaxta baba papağı
+        const hat = add(new THREE.ConeGeometry(0.22, 0.42, 16), mat(0xdc2626), 0, 2.2, -0.02, g); hat.rotation.z = 0.25;
+        add(new THREE.TorusGeometry(0.21, 0.05, 8, 16), mat(0xffffff), 0, 2.02, -0.02, g).rotation.x = Math.PI / 2;
+        add(new THREE.SphereGeometry(0.07, 8, 6), mat(0xffffff), 0.09, 2.4, -0.02, g);
+    }
+    const cup = add(new THREE.CylinderGeometry(0.07, 0.06, 0.15, 10), mat(0xffffff), 0.32, 1.2, 0.22, g); cup.visible = false;
+    const pad = add(new THREE.BoxGeometry(0.32, 0.05, 0.16), mat(0x1e293b), 0, 1.2, 0.33, g); pad.visible = false;
+    return { group: g, head, body, cup, pad };
 }
 
-// ── Agentləri yerləşdir ──
-const agentObjs = new Map();   // id → {...}
+// ───────────────────────── Agentlər ─────────────────────────
+const agentObjs = new Map();
 const clickables = [];
-
 function buildOffice(agents) {
     const byDept = {};
     agents.forEach(a => (byDept[a.department] ??= []).push(a));
-
     Object.entries(byDept).forEach(([dept, list]) => {
         const zone = ZONES[dept] ?? { x: 0, z: 10, cols: 3, floor: 0x1f2937 };
-        const { w, d, rows } = zoneSize(list.length, zone.cols);
-
+        const rows = Math.max(1, Math.ceil(list.length / zone.cols));
+        const w = zone.cols * SX + 1.4, d = rows * SZ + 1.6;
         const rug = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(zone.floor, { roughness: 0.95 }));
-        rug.rotation.x = -Math.PI / 2; rug.position.set(zone.x, 0.02, zone.z); rug.receiveShadow = true;
-        scene.add(rug);
+        rug.rotation.x = -Math.PI / 2; rug.position.set(zone.x, 0.02, zone.z); rug.receiveShadow = true; scene.add(rug);
         if (zone.glass) {
             const glass = new THREE.MeshStandardMaterial({ color: 0x9ad1ff, transparent: true, opacity: 0.12, roughness: 0.1 });
             [[0, d / 2, w, 0.05], [-w / 2, 0, 0.05, d], [w / 2, 0, 0.05, d]].forEach(([dx, dz, gw, gd]) => {
-                const pane = new THREE.Mesh(new THREE.BoxGeometry(gw, 2.4, gd), glass);
-                pane.position.set(zone.x + dx, 1.2, zone.z + dz); scene.add(pane);
+                const pane = new THREE.Mesh(new THREE.BoxGeometry(gw, 2.4, gd), glass); pane.position.set(zone.x + dx, 1.2, zone.z + dz); scene.add(pane);
             });
         }
-        addLabel(DEPTS[dept] ?? dept, zone.x, zone.z + d / 2 + 0.6);
+        addLabel(DEPTS[dept] ?? dept, zone.x, 0.05, zone.z + d / 2 + 0.6);
 
         list.forEach((a, i) => {
+            const founder = a.slug === 'rahim';
             const col = i % zone.cols, row = Math.floor(i / zone.cols);
             const colsInRow = Math.min(zone.cols, list.length - row * zone.cols);
             const x = zone.x + (col - (colsInRow - 1) / 2) * SX;
             const z = zone.z + (row - (rows - 1) / 2) * SZ;
-
-            const station = new THREE.Group();
-            station.position.set(x, 0, z);
-            // agent kameraya baxır, monitor onun qarşısında
-            const desk = makeDesk(); desk.position.z = 0.55; station.add(desk);
+            const station = new THREE.Group(); station.position.set(x, 0, z); scene.add(station);
+            const desk = makeDesk(founder); desk.position.z = 0.55; station.add(desk);
             const pc = makeComputer(a.color); pc.group.position.z = 0.75; pc.group.rotation.y = Math.PI; station.add(pc.group);
-            const person = makeAgent(a.color); person.group.position.z = -0.35; station.add(person.group);
-            scene.add(station);
+            if (founder) { const pc2 = makeComputer(a.color); pc2.group.position.set(0.95, 0, 0.8); pc2.group.rotation.y = Math.PI * 0.85; station.add(pc2.group); pc.extra = pc2; }
+            const chair = makeChair(founder); chair.position.z = -0.35; station.add(chair);
+
+            const person = makePerson(a.color, founder);
+            const seat = new THREE.Vector3(x, 0, z - 0.35);
+            person.group.position.copy(seat); scene.add(person.group);
 
             const el = document.createElement('div');
-            el.className = 'agent-label';
+            el.className = 'agent-label' + (founder ? ' founder' : '');
             el.innerHTML = `<span class="tag"><span class="dot"></span>${a.name}</span><span class="role">${a.role}</span>`;
             el.addEventListener('click', () => showPanel(a.id));
-            const lbl = new CSS2DObject(el); lbl.position.set(0, 2.55, -0.35); station.add(lbl);
-
+            const lbl = new CSS2DObject(el); lbl.position.set(0, 2.75, 0); person.group.add(lbl);
             [person.body, person.head].forEach(m => { m.userData.agentId = a.id; clickables.push(m); });
-            agentObjs.set(a.id, { data: a, station, pc, person, el, phase: Math.random() * 6 });
+
+            agentObjs.set(a.id, {
+                data: a, founder, station, pc, person, el, seat,
+                mode: 'desk', path: [], spot: null, activity: null, timer: 3 + Math.random() * 10,
+                phase: Math.random() * 6, cupUntil: 0,
+            });
         });
     });
 }
 
-// ── Panel ──
+// ───────────────────────── Davranış (boş agentlər) ─────────────────────────
+function freeSpot(kind) {
+    const free = SPOTS[kind].list.filter(p => !p.taken);
+    return free.length ? free[Math.floor(Math.random() * free.length)] : null;
+}
+function routeTo(o, target) {
+    const p = o.person.group.position;
+    const side = o.seat.x + (o.seat.x <= 0 ? -2.15 : 2.15);
+    const pts = [];
+    if (o.mode === 'desk') pts.push(new THREE.Vector3(side, 0.25, p.z));
+    else pts.push(new THREE.Vector3(p.x, 0.25, CORRIDOR_Z + (p.z > CORRIDOR_Z ? 0.6 : 0)));
+    if (target === 'desk') {
+        pts.push(new THREE.Vector3(pts[0].x, 0.25, CORRIDOR_Z));
+        pts.push(new THREE.Vector3(side, 0.25, CORRIDOR_Z));
+        pts.push(new THREE.Vector3(side, 0.25, o.seat.z));
+        pts.push(o.seat.clone());
+    } else {
+        pts.push(new THREE.Vector3(pts[0].x, 0.25, CORRIDOR_Z));
+        pts.push(new THREE.Vector3(target.x, 0.25, CORRIDOR_Z));
+        pts.push(new THREE.Vector3(target.x, 0.25, target.z));
+    }
+    o.path = pts;
+}
+function startActivity(o) {
+    const kinds = ['coffee', 'foos', 'ps', 'tree', 'coffee', 'foos'];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const spot = freeSpot(kind); if (!spot) return;
+    spot.taken = o.data.id; o.spot = spot; o.activity = kind;
+    routeTo(o, spot); o.mode = 'walk-out';
+    setRoleText(o, '🚶 ' + SPOTS[kind].label.replace(/^\S+\s/, '') + ' gedir');
+}
+function goBack(o) {
+    if (o.spot) { o.spot.taken = null; o.spot = null; }
+    if (o.activity === 'coffee') o.cupUntil = performance.now() + 40000;
+    o.activity = null; routeTo(o, 'desk'); o.mode = 'walk-back';
+    setRoleText(o, '🚶 Masasına qayıdır');
+}
+function setRoleText(o, txt) { o.el.querySelector('.role').textContent = txt || o.data.role; }
+
+function updateAgent(o, dt, t) {
+    const g = o.person.group, a = o.data;
+    const wantsDesk = a.status !== 'idle';
+    if (wantsDesk && (o.mode === 'act' || o.mode === 'walk-out')) goBack(o);
+
+    if (o.mode === 'desk') {
+        g.position.lerp(o.seat, 0.2); g.rotation.y = 0;
+        if (!wantsDesk) {
+            o.timer -= dt;
+            if (o.timer <= 0) { o.timer = 8 + Math.random() * 14; if (Math.random() < 0.55) startActivity(o); }
+        }
+    } else if (o.mode === 'walk-out' || o.mode === 'walk-back') {
+        const next = o.path[0];
+        if (!next) {
+            if (o.mode === 'walk-out') {
+                o.mode = 'act'; o.timer = 25 + Math.random() * 35;
+                g.rotation.y = o.spot.ry; g.position.y = SPOTS[o.activity].stand ? 0.25 : 0;
+                setRoleText(o, SPOTS[o.activity].label);
+            } else { o.mode = 'desk'; o.timer = 10 + Math.random() * 15; setRoleText(o, null); }
+        } else {
+            const dir = next.clone().sub(g.position); dir.y = 0;
+            const dist = dir.length(); const step = 2.6 * dt;
+            if (dist <= step) { g.position.x = next.x; g.position.z = next.z; g.position.y = next.y; o.path.shift(); }
+            else { dir.normalize(); g.position.addScaledVector(dir, step); g.position.y = 0.25 + Math.abs(Math.sin(t * 9 + o.phase)) * 0.06; g.rotation.y = Math.atan2(dir.x, dir.z); }
+        }
+    } else if (o.mode === 'act') {
+        o.timer -= dt;
+        if (o.activity === 'foos') g.position.x = o.spot.x + Math.sin(t * 3 + o.phase) * 0.15;
+        if (o.activity === 'ps') o.person.head.rotation.x = Math.sin(t * 5 + o.phase) * 0.06;
+        if (o.timer <= 0) goBack(o);
+    }
+    o.person.cup.visible = o.activity === 'coffee' && o.mode === 'act' || performance.now() < o.cupUntil;
+    o.person.pad.visible = o.activity === 'ps' && o.mode === 'act';
+
+    const busy = a.status === 'busy' && o.mode === 'desk';
+    o.person.head.position.y = 1.85 + (busy ? Math.sin(t * 6 + o.phase) * 0.025 : Math.sin(t * 1.2 + o.phase) * 0.01);
+    if (o.mode === 'desk') o.person.head.rotation.y = busy ? Math.sin(t * 2 + o.phase) * 0.15 : Math.sin(t * 0.4 + o.phase) * 0.5;
+    else if (o.mode !== 'act') o.person.head.rotation.y = 0;
+    if (busy) o.pc.screenMat.emissiveIntensity = 0.9 + Math.sin(t * 8 + o.phase) * 0.15;
+}
+
+// ───────────────────────── Panel ─────────────────────────
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function showPanel(id) {
     const o = agentObjs.get(id); if (!o) return;
     const a = o.data;
-    const st = { busy: ['İşləyir', '#f59e0b'], queued: ['Növbədə tapşırıq var', '#38bdf8'], idle: ['Boşdur', '#22c55e'] }[a.status];
+    const idleTxt = o.activity && o.mode === 'act' ? SPOTS[o.activity].label : 'Boşdur';
+    const st = { busy: ['İşləyir', '#f59e0b'], queued: ['Növbədə tapşırıq var', '#38bdf8'], idle: [idleTxt, '#22c55e'] }[a.status];
     panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
-            <div>
-                <div style="font-size:18px;font-weight:700;color:#0f172a">${esc(a.name)}</div>
-                <div style="font-size:13px;color:#475569">${esc(a.role)} · ${esc(a.departmentName)}</div>
-            </div>
+            <div><div style="font-size:18px;font-weight:700;color:#0f172a">${esc(a.name)}</div>
+            <div style="font-size:13px;color:#475569">${esc(a.role)} · ${esc(a.departmentName)}</div></div>
             <button id="panel-close" style="color:#94a3b8;font-size:18px">&times;</button>
         </div>
         <div style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:${st[1]}">
-            <span style="width:8px;height:8px;border-radius:50%;background:${st[1]}"></span>${st[0]}
-        </div>
+            <span style="width:8px;height:8px;border-radius:50%;background:${st[1]}"></span>${esc(st[0])}</div>
         <p style="margin-top:12px;font-size:13px;color:#334155;line-height:1.55">${esc(a.specialization)}</p>
         <div style="margin-top:12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">Şirkətlər</div>
         <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${(a.companies || []).map(c => `<span style="font-size:11.5px;background:#eef2ff;color:#4338ca;border-radius:999px;padding:3px 9px">${esc(c)}</span>`).join('')}</div>
-        ${a.skills?.length ? `<div style="margin-top:12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">İcazə kartları</div>
-        <div style="margin-top:6px;font-size:12px;color:#475569;font-family:monospace">${a.skills.map(esc).join(', ')}</div>` : ''}
+        ${a.skills?.length ? `<div style="margin-top:12px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">İcazə kartları</div><div style="margin-top:6px;font-size:12px;color:#475569;font-family:monospace">${a.skills.map(esc).join(', ')}</div>` : ''}
         <div style="margin-top:14px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase">Cari tapşırıq</div>
-        ${a.current ? `<div style="margin-top:6px;padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a">
-            <div style="font-size:13px;font-weight:600;color:#0f172a">${esc(a.current.title)}</div>
-            <div style="font-size:12px;color:#64748b;margin-top:3px">${esc(a.current.company)}${a.current.client ? ' · ' + esc(a.current.client) : ''} · ${esc(a.current.status)} · ${esc(a.current.since)}</div>
-        </div>` : `<div style="margin-top:6px;font-size:13px;color:#94a3b8">Yoxdur</div>`}
+        ${a.current ? `<div style="margin-top:6px;padding:10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a"><div style="font-size:13px;font-weight:600;color:#0f172a">${esc(a.current.title)}</div>
+            <div style="font-size:12px;color:#64748b;margin-top:3px">${esc(a.current.company)}${a.current.client ? ' · ' + esc(a.current.client) : ''} · ${esc(a.current.status)} · ${esc(a.current.since)}</div></div>`
+            : `<div style="margin-top:6px;font-size:13px;color:#94a3b8">Yoxdur</div>`}
         <div style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
             <div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:16px;font-weight:700">${a.queue}</div><div style="font-size:11px;color:#64748b">Növbədə</div></div>
             <div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:16px;font-weight:700">${a.doneToday}</div><div style="font-size:11px;color:#64748b">Bu gün</div></div>
             <div style="background:#f8fafc;border-radius:10px;padding:8px"><div style="font-size:16px;font-weight:700">${a.doneAll}</div><div style="font-size:11px;color:#64748b">Cəmi</div></div>
         </div>
-        <a href="/admin/ai-tasks?agent=${a.id}" style="display:block;margin-top:14px;text-align:center;font-size:13px;font-weight:600;color:#4f46e5">Bütün tapşırıqları →</a>`;
+        <button id="panel-tasks" style="display:block;width:100%;margin-top:14px;text-align:center;font-size:13px;font-weight:600;color:#4f46e5">Tapşırıqlarına bax →</button>`;
     panel.style.display = 'block';
     document.getElementById('panel-close').onclick = () => (panel.style.display = 'none');
+    document.getElementById('panel-tasks').onclick = () => { panel.style.display = 'none'; openTasks(a.id, a.name); };
 }
-
-// klik → agent
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
 renderer.domElement.addEventListener('click', e => {
     const r = renderer.domElement.getBoundingClientRect();
@@ -294,21 +556,87 @@ renderer.domElement.addEventListener('click', e => {
     if (hit) showPanel(hit.object.userData.agentId);
 });
 
-// ── Canlı vəziyyət ──
+// ───────────────────────── Tapşırıqlar (off-canvas) ─────────────────────────
+const drawer = document.getElementById('tasks-drawer');
+const tList = document.getElementById('tasks-list');
+const tf = { agent: '', status: '', company: '', q: '' };
+let tTimer = null, tMeta = false;
+async function loadTasks() {
+    const qs = new URLSearchParams(Object.entries(tf).filter(([, v]) => v));
+    const res = await fetch('/admin/ai-office/tasks?' + qs, { headers: { Accept: 'application/json' } });
+    const j = await res.json();
+    if (!tMeta) {
+        const sSel = document.getElementById('t-status'), cSel = document.getElementById('t-company');
+        Object.entries(j.statuses).forEach(([k, v]) => sSel.add(new Option(v, k)));
+        j.companies.forEach(c => cSel.add(new Option(c, c)));
+        tMeta = true;
+    }
+    document.getElementById('t-stats').innerHTML = `<div><b>${j.stats.total}</b><span>Cəmi</span></div><div><b>${j.stats.open}</b><span>Açıq</span></div><div><b>${j.stats.today}</b><span>Bu gün</span></div><div><b>${esc(j.stats.avg)}</b><span>Orta müddət</span></div>`;
+    tList.innerHTML = j.tasks.length ? j.tasks.map(t => `
+        <div class="t-card" data-id="${t.id}">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+                <div style="min-width:0">
+                    <div style="font-size:11.5px;color:#64748b">${esc(t.received || '')} · <b style="color:#334155">${esc(t.company)}</b> · ${esc(t.channel)}</div>
+                    <div style="font-size:14px;font-weight:600;color:#0f172a;margin-top:3px">${t.priority === 'tecili' || t.priority === 'yuksek' ? '🚩 ' : ''}${esc(t.title)}</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px">${esc(t.client || '')}</div>
+                </div>
+                <select class="t-badge st-${t.status}" data-status="${t.id}">
+                    ${Object.entries(j.statuses).map(([k, v]) => `<option value="${k}" ${k === t.status ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px">
+                <span>${t.agent ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${t.agent.color}"></span> ${esc(t.agent.name)} <span style="color:#94a3b8">· ${esc(t.agent.role)}</span>` : '—'}</span>
+                <span style="color:#334155;font-weight:600">${t.duration ? '⏱ ' + esc(t.duration) : (t.waiting ? '<span style="color:#94a3b8">' + esc(t.waiting) + ' keçib</span>' : '')}</span>
+            </div>
+            <div class="t-more" style="display:none;margin-top:10px;border-top:1px solid #f1f5f9;padding-top:8px;font-size:12.5px;color:#334155">
+                <div style="font-weight:700;color:#64748b;font-size:11px;text-transform:uppercase">Nə istənilib</div>
+                <div style="white-space:pre-line;margin-top:3px">${esc(t.request || '—')}</div>
+                <div style="font-weight:700;color:#64748b;font-size:11px;text-transform:uppercase;margin-top:8px">Nə edildi</div>
+                <div style="white-space:pre-line;margin-top:3px">${esc(t.result || '—')}</div>
+                ${t.completed ? `<div style="color:#94a3b8;margin-top:6px">Bitib: ${esc(t.completed)}</div>` : ''}
+            </div>
+        </div>`).join('') : '<div style="text-align:center;color:#94a3b8;padding:40px 0">Tapşırıq tapılmadı</div>';
+}
+function openTasks(agentId = '', agentName = '') {
+    tf.agent = agentId || ''; document.getElementById('t-agent-name').textContent = agentName ? '— ' + agentName : '';
+    drawer.classList.add('open'); loadTasks();
+    clearInterval(tTimer); tTimer = setInterval(loadTasks, 20000);
+}
+function closeTasks() { drawer.classList.remove('open'); clearInterval(tTimer); }
+document.querySelectorAll('[data-open-tasks]').forEach(b => b.addEventListener('click', () => openTasks()));
+document.getElementById('t-close').onclick = closeTasks;
+document.getElementById('t-status').onchange = e => { tf.status = e.target.value; loadTasks(); };
+document.getElementById('t-company').onchange = e => { tf.company = e.target.value; loadTasks(); };
+let qDeb; document.getElementById('t-q').oninput = e => { clearTimeout(qDeb); qDeb = setTimeout(() => { tf.q = e.target.value; loadTasks(); }, 350); };
+tList.addEventListener('click', e => {
+    if (e.target.closest('select')) return;
+    const card = e.target.closest('.t-card'); if (!card) return;
+    const more = card.querySelector('.t-more'); const open = more.style.display === 'none';
+    more.style.display = open ? 'block' : 'none'; card.classList.toggle('open-card', open);
+});
+tList.addEventListener('change', async e => {
+    const id = e.target.dataset.status; if (!id) return;
+    e.target.className = 't-badge st-' + e.target.value;
+    await fetch(`/admin/ai-tasks/${id}`, { method: 'POST', headers: { 'X-CSRF-TOKEN': CSRF, Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ status: e.target.value }) });
+    loadTasks(); poll();
+});
+const params = new URLSearchParams(location.search);
+if (params.get('tasks')) setTimeout(() => openTasks(params.get('agent') || ''), 600);
+
+// ───────────────────────── Canlı vəziyyət ─────────────────────────
 function applyState(agents) {
     agents.forEach(a => {
         const o = agentObjs.get(a.id); if (!o) return;
         o.data = a;
         o.el.querySelector('.dot').className = 'dot ' + a.status;
+        if (o.mode === 'desk') setRoleText(o, null);
         const on = a.status === 'busy' ? 1.1 : a.status === 'queued' ? 0.5 : 0.12;
-        o.pc.screenMat.emissiveIntensity = on;
-        o.pc.light.intensity = a.status === 'busy' ? 2.2 : a.status === 'queued' ? 0.8 : 0;
+        [o.pc, o.pc.extra].filter(Boolean).forEach(pc => { pc.screenMat.emissiveIntensity = on; pc.light.intensity = a.status === 'busy' ? 2.2 : a.status === 'queued' ? 0.8 : 0; });
     });
 }
 async function poll(first = false) {
     try {
-        const res = await fetch('/admin/ai-office/state', { headers: { Accept: 'application/json' } });
-        const json = await res.json();
+        const json = await (await fetch('/admin/ai-office/state', { headers: { Accept: 'application/json' } })).json();
         if (first) buildOffice(json.agents);
         applyState(json.agents);
         document.getElementById('office-time').textContent = json.time;
@@ -318,12 +646,9 @@ async function poll(first = false) {
 poll(true);
 setInterval(poll, 20000);
 
-// ── Tam ekran və avtomatik fırlanma ──
+// ───────────────────────── Düymələr ─────────────────────────
 const fsBtn = document.getElementById('btn-fullscreen');
-function toggleFullscreen() {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else wrap.requestFullscreen?.().catch(() => {});
-}
+const toggleFullscreen = () => document.fullscreenElement ? document.exitFullscreen() : wrap.requestFullscreen?.().catch(() => {});
 fsBtn.addEventListener('click', toggleFullscreen);
 document.addEventListener('fullscreenchange', () => {
     const on = document.fullscreenElement === wrap;
@@ -331,16 +656,16 @@ document.addEventListener('fullscreenchange', () => {
     fsBtn.querySelector('span').textContent = on ? 'Çıx' : 'Tam ekran';
 });
 document.addEventListener('keydown', e => {
-    if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input, textarea, select')) toggleFullscreen();
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    if (e.key === 'Escape') closeTasks();
 });
 const rotBtn = document.getElementById('btn-rotate');
-rotBtn.addEventListener('click', () => {
-    controls.autoRotate = !controls.autoRotate;
-    controls.autoRotateSpeed = 0.6;
-    rotBtn.classList.toggle('on', controls.autoRotate);
-});
+rotBtn.addEventListener('click', () => { controls.autoRotate = !controls.autoRotate; controls.autoRotateSpeed = 0.6; rotBtn.classList.toggle('on', controls.autoRotate); });
+const snowBtn = document.getElementById('btn-snow');
+snowBtn.addEventListener('click', () => { snow.visible = !snow.visible; snowBtn.classList.toggle('on', snow.visible); });
 
-// ── Ölçü və animasiya ──
+// ───────────────────────── Ölçü və animasiya ─────────────────────────
 function resize() {
     const w = wrap.clientWidth, h = wrap.clientHeight;
     renderer.setSize(w, h); labels.setSize(w, h);
@@ -349,14 +674,42 @@ function resize() {
 new ResizeObserver(resize).observe(wrap); resize();
 
 const clock = new THREE.Clock();
+const color = new THREE.Color();
 renderer.setAnimationLoop(() => {
-    const t = clock.getElapsedTime();
-    agentObjs.forEach(o => {
-        const busy = o.data.status === 'busy';
-        o.person.head.position.y = 1.85 + (busy ? Math.sin(t * 6 + o.phase) * 0.025 : Math.sin(t * 1.2 + o.phase) * 0.01);
-        o.person.head.rotation.y = busy ? Math.sin(t * 2 + o.phase) * 0.15 : Math.sin(t * 0.4 + o.phase) * 0.5;
-        if (busy) o.pc.screenMat.emissiveIntensity = 0.9 + Math.sin(t * 8 + o.phase) * 0.15;
+    const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+    agentObjs.forEach(o => updateAgent(o, dt, t));
+
+    // fəaliyyət obyektləri
+    const players = SPOTS.foos.list.filter(p => p.taken).length;
+    foos.rods.forEach((r, i) => (r.rotation.y = players ? Math.sin(t * 6 + i) * 0.9 : 0));
+    foos.ball.position.x = players >= 2 ? Math.sin(t * 2.3) * 1.05 : 0;
+    foos.ball.position.z = players >= 2 ? Math.sin(t * 3.7) * 0.5 : 0;
+    const gamers = SPOTS.ps.list.some(p => p.taken);
+    ps.screen.material.emissive.setHSL((t * 0.15) % 1, 0.8, 0.5);
+    ps.screen.material.emissiveIntensity = gamers ? 0.9 + Math.sin(t * 7) * 0.2 : 0.05;
+    ps.light.intensity = gamers ? 2.5 : 0;
+
+    // girlyand və yolka
+    blinkers.forEach(b => {
+        if (b.star) { b.mesh.rotation.y = t * 0.8; b.mesh.material.emissiveIntensity = 1.8 + Math.sin(t * 3) * 0.6; return; }
+        if (b.ornament) { b.mesh.material.emissiveIntensity = 0.7 + Math.max(0, Math.sin(t * 2 + b.phase)) * 1.2; return; }
+        color.setHSL((b.hue + t * 0.1) % 1, 0.9, 0.55);
+        b.mesh.material.color.copy(color); b.mesh.material.emissive.copy(color);
+        b.mesh.material.emissiveIntensity = 0.6 + Math.max(0, Math.sin(t * 3 + b.phase)) * 1.4;
     });
+
+    waveFlags(t);
+
+    // qar
+    if (snow.visible) {
+        const p = snowGeo.attributes.position.array;
+        for (let i = 0; i < SNOW_N; i++) {
+            p[i * 3 + 1] -= dt * (0.8 + (i % 7) * 0.12);
+            p[i * 3] += Math.sin(t + i) * dt * 0.15;
+            if (p[i * 3 + 1] < 0) p[i * 3 + 1] = 16;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+    }
     controls.update();
     renderer.render(scene, camera);
     labels.render(scene, camera);
