@@ -10,7 +10,10 @@
     .agent-label { pointer-events: auto; cursor: pointer; transform: translateY(-6px); text-align: center; font-family: Inter, sans-serif; user-select: none; }
     .agent-label .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(15, 23, 42, .84); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(4px); }
     .agent-label.founder .tag { background: linear-gradient(135deg, #a16207, #facc15); color: #1c1917; border-color: #fde68a; }
-    .agent-label .role { display: block; margin-top: 3px; font-size: 10px; max-width: 150px; margin-left: auto; margin-right: auto; overflow: hidden; text-overflow: ellipsis; color: #cbd5e1; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+    /* yalnız ad görünür; nə işlə məşğul olduğu üzərinə gələndə */
+    .agent-label .role { display: none; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 5px; padding: 5px 9px; border-radius: 8px; background: rgba(15,23,42,.94); border: 1px solid rgba(255,255,255,.16); color: #e2e8f0; font-size: 11px; font-weight: 500; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.4); pointer-events: none; }
+    .agent-label:hover { z-index: 100000 !important; }
+    .agent-label:hover .role { display: block; }
     .agent-label .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; }
     .agent-label .dot.busy { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation: pulse 1.2s infinite; }
     .agent-label .dot.queued { background: #38bdf8; }
