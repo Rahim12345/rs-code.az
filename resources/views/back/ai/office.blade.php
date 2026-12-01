@@ -104,8 +104,8 @@
             <div id="live-controls">
                 <div class="t-stats" id="l-stats"></div>
                 <div class="l-filters">
-                    <select id="l-dept"><option value="">Bütün şöbələr</option></select>
-                    <select id="l-company"><option value="">Bütün şirkətlər</option></select>
+                    <select id="l-dept"><option value=""></option></select>
+                    <select id="l-company"><option value=""></option></select>
                 </div>
                 <div class="l-status" id="l-status">
                     <button type="button" data-st="" class="on">Hamısı</button>
@@ -142,6 +142,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
 const DEPTS = @json($departments);
+const CLIENTS = @json($clients);   // şirkət → layihələr
+const ALIASES = @json($aliases);   // əsas layihə → köhnə adlar
 const CSRF = document.querySelector('meta[name="csrf-token"]').content;
 const ZONES = {
     rehberlik: { x: 0,   z: -10,  cols: 3, floor: 0x3b2f1e, glass: true },
@@ -778,7 +780,11 @@ function agentState(o) {
 function liveMatch(o, st) {
     const a = o.data;
     if (lf.dept && a.department !== lf.dept) return false;
-    if (lf.company && !(a.companies || []).includes(lf.company) && a.current?.company !== lf.company) return false;
+    if (lf.company) {
+        const set = companySet(lf.company);
+        const hit = (a.companies || []).some(c => set.has(c)) || (a.current && set.has(a.current.company));
+        if (!hit) return false;
+    }
     if (lf.st && st.key !== lf.st) return false;
     return true;
 }
@@ -816,15 +822,46 @@ function renderLive() {
             </div></div>`;
     }).join('') : '<div style="text-align:center;color:#94a3b8;padding:40px 0">Filtrə uyğun agent yoxdur</div>';
 }
-function fillLiveFilters() {
-    const dSel = document.getElementById('l-dept'), cSel = document.getElementById('l-company');
-    if (dSel.options.length > 1) return;
-    Object.entries(DEPTS).forEach(([k, v]) => dSel.add(new Option(v, k)));
-    const comps = new Set(); agentObjs.forEach(o => (o.data.companies || []).forEach(c => c !== 'Bütün layihələr' && comps.add(c)));
-    [...comps].sort((x, y) => x.localeCompare(y, 'az')).forEach(c => cSel.add(new Option(c, c)));
+// "client:<ad>" → şirkətin bütün layihələri; layihə → özü + köhnə adları
+function companySet(v) {
+    const names = v.startsWith('client:') ? (CLIENTS[v.slice(7)] || []).concat([v.slice(7)]) : [v];
+    const set = new Set();
+    names.forEach(n => { set.add(n); (ALIASES[n] || []).forEach(x => set.add(x)); });
+    return set;
 }
-document.getElementById('l-dept').onchange = e => { lf.dept = e.target.value; renderLive(); };
-document.getElementById('l-company').onchange = e => { lf.company = e.target.value; renderLive(); };
+const azMatcher = (params, data) => {
+    if (!params.term) return data;
+    const term = params.term.toLocaleLowerCase('az');
+    if (data.children) {
+        if (data.text.toLocaleLowerCase('az').includes(term)) return data;
+        const kids = data.children.filter(ch => ch.text.toLocaleLowerCase('az').includes(term));
+        return kids.length ? Object.assign({}, data, { children: kids }) : null;
+    }
+    return data.text.toLocaleLowerCase('az').includes(term) ? data : null;
+};
+let liveFiltersReady = false;
+function fillLiveFilters() {
+    if (liveFiltersReady) return;
+    liveFiltersReady = true;
+    const dSel = document.getElementById('l-dept'), cSel = document.getElementById('l-company');
+    Object.entries(DEPTS).forEach(([k, v]) => dSel.add(new Option(v, k)));
+    Object.entries(CLIENTS).forEach(([client, projects]) => {
+        const grp = document.createElement('optgroup'); grp.label = client;
+        const all = new Option(projects.length > 1 ? `Bütün layihələr — ${client}` : client, 'client:' + client);
+        all.dataset.client = '1'; grp.appendChild(all);
+        if (projects.length > 1) projects.forEach(p => {
+            const label = (p === client || p === 'Sənan layihələri') ? 'Ümumi (layihə qeyd olunmayıb)' : p;
+            grp.appendChild(new Option(label, p));
+        });
+        cSel.appendChild(grp);
+    });
+    const $ = window.jQuery, lang = { noResults: () => 'Tapılmadı', searching: () => 'Axtarılır…' };
+    const fmt = o => (!o.id || !o.element) ? o.text : $(`<span style="${o.element.dataset.client ? 'font-weight:600' : 'padding-left:10px'}">${esc(o.text)}</span>`);
+    $(dSel).select2({ placeholder: 'Bütün şöbələr', allowClear: true, width: '100%', minimumResultsForSearch: Infinity, dropdownParent: $(drawer), language: lang })
+        .on('change', () => { lf.dept = dSel.value; renderLive(); });
+    $(cSel).select2({ placeholder: 'Bütün şirkətlər', allowClear: true, width: '100%', matcher: azMatcher, templateResult: fmt, dropdownParent: $(drawer), language: lang })
+        .on('change', () => { lf.company = cSel.value; renderLive(); });
+}
 document.getElementById('l-status').addEventListener('click', e => {
     const b = e.target.closest('[data-st]'); if (!b) return;
     lf.st = b.dataset.st;

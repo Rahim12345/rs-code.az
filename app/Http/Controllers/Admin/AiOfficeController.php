@@ -12,6 +12,8 @@ class AiOfficeController extends Controller
     {
         return view('back.ai.office', [
             'departments' => AiAgent::DEPARTMENTS,
+            'clients'     => collect(config('ai_clients', []))->except('_aliases')->all(),
+            'aliases'     => config('ai_clients._aliases', []),
         ]);
     }
 
