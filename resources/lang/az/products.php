@@ -13,6 +13,7 @@ return [
     'index_sub'   => 'Azərbaycan biznesləri, müəllimləri və satış komandaları üçün hazırladığımız hazır proqram həlləri',
     'cta_title'   => ':name ilə tanış olun',
     'cta_contact' => 'Sualınız var? Bizə yazın',
+    'all'         => 'Bütün məhsullar',
     'more'        => 'Ətraflı',
     'items' => [
         'rspos' => [

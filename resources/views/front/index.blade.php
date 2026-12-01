@@ -65,8 +65,41 @@
     </div>
 </section>
 
-{{-- ═══════════════════════ PORTFELİO ═══════════════════════ --}}
+{{-- ═══════════════════════ MƏHSULLAR ═══════════════════════ --}}
 <section class="py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
+            <div>
+                <span class="text-violet-400 text-xs font-semibold uppercase tracking-[0.2em] mb-3 block">{{ __('products.label') }}</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white">{{ __('products.index_h1') }}</h2>
+                <p class="text-zinc-400 mt-3 max-w-2xl">{{ __('products.index_sub') }}</p>
+            </div>
+            <a href="/mehsullar" class="shrink-0 flex items-center gap-2 text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors">
+                {{ __('products.all') }} <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            @foreach(__('products.items') as $prSlug => $pr)
+            <a href="/mehsullar/{{ $prSlug }}" class="group flex flex-col h-full bg-zinc-900/60 border border-zinc-800/60 hover:border-violet-700/40 rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1">
+                <div class="aspect-[16/10] overflow-hidden border-b border-zinc-800/60">
+                    <img src="{{ asset('images/products/' . $prSlug . '.jpg') }}" alt="{{ $pr['name'] }} — {{ $pr['tagline'] }}" width="1440" height="900" loading="lazy" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105">
+                </div>
+                <div class="p-6 flex flex-col flex-1">
+                    <span class="self-start inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 border border-violet-500/20 text-violet-400 mb-3">{{ $pr['badge'] }}</span>
+                    <h3 class="font-display font-bold text-xl text-white mb-1">{{ $pr['name'] }}</h3>
+                    <p class="text-zinc-400 text-sm leading-relaxed flex-1">{{ $pr['tagline'] }}</p>
+                    <span class="self-start flex items-center gap-1 text-violet-400 text-sm font-medium mt-4 group-hover:gap-2 transition-all">
+                        {{ __('products.more') }} <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════════════ PORTFELİO ═══════════════════════ --}}
+<section class="py-24 border-t border-zinc-800/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-14 gap-4">
             <div>

@@ -13,6 +13,7 @@ return [
     'index_sub'   => 'Ready-made software we built for businesses and teachers in Azerbaijan',
     'cta_title'   => 'Get started with :name',
     'cta_contact' => 'Questions? Contact us',
+    'all'         => 'All products',
     'more'        => 'Learn more',
     'items' => [
         'rspos' => [
