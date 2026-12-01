@@ -38,6 +38,7 @@
     $products = [
         ['/mehsullar/rspos', 'RS POS', ['az' => 'Bulud əsaslı POS və kassa proqramı', 'en' => 'Cloud POS and cash register software', 'ru' => 'Облачная POS и кассовая программа'][$lang] ?? 'Bulud əsaslı POS və kassa proqramı'],
         ['/mehsullar/kursometr', 'Kursometr', ['az' => 'Müəllimlər üçün dərs idarəetmə platforması', 'en' => 'Class management platform for teachers', 'ru' => 'Платформа управления уроками для учителей'][$lang] ?? 'Müəllimlər üçün dərs idarəetmə platforması'],
+        ['/mehsullar/dovrun', 'Dovrun', ['az' => 'WhatsApp, Instagram və Facebook üçün omnichannel CRM', 'en' => 'Omnichannel CRM for WhatsApp, Instagram and Facebook', 'ru' => 'Омниканальная CRM для WhatsApp, Instagram и Facebook'][$lang] ?? 'WhatsApp, Instagram və Facebook üçün omnichannel CRM'],
     ];
     $productsLabel = ['az' => 'Məhsullar', 'en' => 'Products', 'ru' => 'Продукты'][$lang] ?? 'Məhsullar';
 @endphp

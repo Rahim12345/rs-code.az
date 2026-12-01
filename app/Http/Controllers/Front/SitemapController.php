@@ -75,6 +75,7 @@ class SitemapController extends Controller
             ['/mehsullar', 0.8, 'monthly'],
             ['/mehsullar/rspos', 0.8, 'monthly'],
             ['/mehsullar/kursometr', 0.8, 'monthly'],
+            ['/mehsullar/dovrun', 0.8, 'monthly'],
             ['/kontent-marketinq', 0.6, 'monthly'],
             ['/content-marketing', 0.6, 'monthly'],
             ['/kontent-marketing', 0.6, 'monthly'],
