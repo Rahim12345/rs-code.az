@@ -356,30 +356,9 @@ const WALL_Z = -17.2;
     });
     plane(nameTex, 5.4, 1.0, 0, 3.25, front, g);
 
-    // Azərbaycan Respublikasının Dövlət gerbi (sadələşdirilmiş təsvir)
-    const gerbTex = canvasTex(600, 600, (c, w, h) => {
-        const cx = w / 2, cy = h / 2;
-        c.clearRect(0, 0, w, h);
-        // palıd və sünbül çələngi
-        for (let side of [-1, 1]) for (let i = 0; i < 9; i++) {
-            const a = Math.PI / 2 + side * (0.35 + i * 0.27), r = 255;
-            c.save(); c.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.rotate(a + side * 0.6);
-            c.fillStyle = side < 0 ? '#c8a23a' : '#2e7d32'; c.beginPath(); c.ellipse(0, 0, 30, 13, 0, 0, Math.PI * 2); c.fill(); c.restore();
-        }
-        // üçrəngli halqa
-        [['#00B5E2', 225], ['#EF3340', 200], ['#509E2F', 175]].forEach(([col, r]) => { c.fillStyle = col; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill(); });
-        // səkkizguşəli ulduz
-        c.fillStyle = '#ffffff'; c.beginPath();
-        for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, rr = i % 2 ? 105 : 160; c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-        c.closePath(); c.fill();
-        // od
-        c.fillStyle = '#EF3340'; c.beginPath(); c.moveTo(cx, cy - 75);
-        c.bezierCurveTo(cx + 55, cy - 20, cx + 40, cy + 45, cx, cy + 55); c.bezierCurveTo(cx - 40, cy + 45, cx - 55, cy - 20, cx, cy - 75); c.fill();
-        c.fillStyle = '#f59e0b'; c.beginPath(); c.moveTo(cx, cy - 30);
-        c.bezierCurveTo(cx + 25, cy, cx + 18, cy + 35, cx, cy + 42); c.bezierCurveTo(cx - 18, cy + 35, cx - 25, cy, cx, cy - 30); c.fill();
-        c.strokeStyle = '#c8a23a'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, 228, 0, Math.PI * 2); c.stroke();
-    });
-    const gerb = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshStandardMaterial({ map: gerbTex, transparent: true, roughness: 0.5 }));
+    // Azərbaycan Respublikasının Dövlət gerbi (rəsmi təsvir: /images/office/gerb.png)
+    const gerbTex = new THREE.TextureLoader().load('{{ asset('images/office/gerb.png') }}'); gerbTex.colorSpace = THREE.SRGBColorSpace; gerbTex.anisotropy = 8;
+    const gerb = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5 * 512 / 465), new THREE.MeshStandardMaterial({ map: gerbTex, transparent: true, alphaTest: 0.05, roughness: 0.5 }));
     gerb.position.set(-6.2, 2.0, front); g.add(gerb);
 
     // şirkət möhürü (loqo)
@@ -455,25 +434,34 @@ const RS_FLAG = flagTexture((ctx, w, h) => {
     ctx.fillStyle = '#A7F3D0'; ctx.font = '600 26px Montserrat, Arial, sans-serif'; ctx.fillText('Rəqəmsal həllər', 292, h / 2 + 38);
 });
 const flags = [];
-const FLAG_W = 3.4;
-function makeFlag(tex, x, z) {
+// Otaq bayrağı: döşəmə stendində qısa dirək, bayraq sallanır (qırışlarla), külək yoxdur
+function makeFlag(tex, x, z, dir = 1) {
     const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
-    add(new THREE.CylinderGeometry(0.07, 0.09, 6.2, 12), mat(0xd1d5db, { metalness: .8, roughness: .25 }), 0, 3.1, 0, g);
-    add(new THREE.SphereGeometry(0.14, 12, 10), glow(0xfacc15, 0.6), 0, 6.25, 0, g);
-    add(new THREE.CylinderGeometry(0.35, 0.45, 0.18, 16), mat(0x374151, { metalness: .5 }), 0, 0.09, 0, g);
-    const geo = new THREE.PlaneGeometry(FLAG_W, FLAG_W / 2, 28, 14);
-    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8 }));
-    cloth.position.set(FLAG_W / 2 + 0.07, 5.3, 0); cloth.castShadow = true; g.add(cloth);
+    const brass = mat(0xc9a227, { metalness: .85, roughness: .3 });
+    add(new THREE.CylinderGeometry(0.32, 0.38, 0.08, 24), mat(0x1f2937, { metalness: .6, roughness: .4 }), 0, 0.04, 0, g);   // ağır oturacaq
+    add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), brass, 0, 0.08, 0, g);
+    add(new THREE.CylinderGeometry(0.035, 0.035, FLAG_POLE, 12), brass, 0, FLAG_POLE / 2 + 0.1, 0, g);                        // dirək
+    add(new THREE.ConeGeometry(0.06, 0.22, 12), brass, 0, FLAG_POLE + 0.25, 0, g);                                            // nizə ucu
+    add(new THREE.SphereGeometry(0.06, 12, 8), brass, 0, FLAG_POLE + 0.12, 0, g);
+    const geo = new THREE.PlaneGeometry(FLAG_W, FLAG_W * 0.6, 32, 16);
+    geo.translate(FLAG_W / 2, -FLAG_W * 0.3, 0);                                                                              // sol-yuxarı künc dirəkdə
+    const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.85 }));
+    cloth.position.set(0.04 * dir, FLAG_POLE + 0.02, 0.02); cloth.scale.x = dir; cloth.castShadow = true; g.add(cloth);
     flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3 });
 }
-makeFlag(AZ_FLAG, -9.0, -16.3);
-makeFlag(RS_FLAG, 5.6, -16.3);
+const FLAG_W = 1.7, FLAG_POLE = 3.1;
+makeFlag(AZ_FLAG, -10.6, -16.5, 1);
+makeFlag(RS_FLAG, 7.2, -16.5, 1);
 function waveFlags(t) {
     flags.forEach(f => {
         const p = f.geo.attributes.position.array;
         for (let i = 0; i < p.length; i += 3) {
-            const u = (f.base[i] + FLAG_W / 2) / FLAG_W; // dirəkdən uzaqlıq 0..1
-            p[i + 2] = Math.sin(f.base[i] * 2.6 - t * 3.2 + f.phase) * 0.16 * u + Math.sin(f.base[i + 1] * 3 + t * 2) * 0.03 * u;
+            const bx = f.base[i], by = f.base[i + 1], u = bx / FLAG_W;                      // dirəkdən uzaqlıq 0..1
+            const sag = Math.pow(u, 1.5);
+            p[i] = bx * (1 - 0.38 * sag);                                                    // sərbəst ucu dirəyə doğru yığılır
+            p[i + 1] = by - sag * 0.95 + (by / (FLAG_W * 0.6)) * sag * 0.25;                 // ağırlıqla aşağı sallanır
+            p[i + 2] = Math.sin(u * Math.PI * 3.2 + by * 1.5) * 0.09 * (0.25 + u)            // qırışlar
+                     + Math.sin(t * 0.8 + f.phase + u * 2) * 0.012 * u;                      // otaqda çox yüngül tərpənmə
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
