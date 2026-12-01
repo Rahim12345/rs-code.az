@@ -17,6 +17,13 @@
     #agent-panel { position: absolute; z-index: 20; top: 16px; right: 16px; width: 320px; max-height: calc(100% - 32px); overflow-y: auto; background: rgba(255,255,255,.97); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); padding: 18px; display: none; }
     #office-legend { position: absolute; z-index: 10; left: 16px; bottom: 16px; background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12px; line-height: 1.8; }
     #office-hint { position: absolute; z-index: 10; left: 16px; top: 16px; background: rgba(15,23,42,.75); color: #cbd5e1; border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+    #office-tools { position: absolute; z-index: 10; right: 16px; bottom: 16px; display: flex; gap: 8px; }
+    #office-tools button { display: inline-flex; align-items: center; gap: 7px; background: rgba(15,23,42,.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; font-weight: 600; }
+    #office-tools button:hover { background: rgba(79,70,229,.9); }
+    #office-tools button.on { background: rgba(79,70,229,.9); border-color: rgba(165,180,252,.6); }
+    #office-fs-clock { display: none; position: absolute; z-index: 10; left: 50%; top: 16px; transform: translateX(-50%); background: rgba(15,23,42,.8); color: #e2e8f0; border-radius: 10px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+    #office-wrap:fullscreen { height: 100vh; border-radius: 0; }
+    #office-wrap:fullscreen #office-fs-clock { display: block; }
 </style>
 @endpush
 
@@ -41,6 +48,11 @@
         <div><span style="color:#22c55e">●</span> Boşdur</div>
     </div>
     <div id="agent-panel"></div>
+    <div id="office-fs-clock">RS-CODE AI · <span id="office-fs-time">—</span></div>
+    <div id="office-tools">
+        <button type="button" id="btn-rotate" title="Ofisi avtomatik fırlat"><i class="fa-solid fa-rotate"></i> Fırlat</button>
+        <button type="button" id="btn-fullscreen" title="Tam ekran (F)"><i class="fa-solid fa-expand"></i> <span>Tam ekran</span></button>
+    </div>
 </div>
 
 <script type="importmap">
@@ -300,10 +312,33 @@ async function poll(first = false) {
         if (first) buildOffice(json.agents);
         applyState(json.agents);
         document.getElementById('office-time').textContent = json.time;
+        document.getElementById('office-fs-time').textContent = json.time;
     } catch (e) { console.warn('ofis vəziyyəti alınmadı', e); }
 }
 poll(true);
 setInterval(poll, 20000);
+
+// ── Tam ekran və avtomatik fırlanma ──
+const fsBtn = document.getElementById('btn-fullscreen');
+function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else wrap.requestFullscreen?.().catch(() => {});
+}
+fsBtn.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', () => {
+    const on = document.fullscreenElement === wrap;
+    fsBtn.querySelector('i').className = 'fa-solid ' + (on ? 'fa-compress' : 'fa-expand');
+    fsBtn.querySelector('span').textContent = on ? 'Çıx' : 'Tam ekran';
+});
+document.addEventListener('keydown', e => {
+    if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input, textarea, select')) toggleFullscreen();
+});
+const rotBtn = document.getElementById('btn-rotate');
+rotBtn.addEventListener('click', () => {
+    controls.autoRotate = !controls.autoRotate;
+    controls.autoRotateSpeed = 0.6;
+    rotBtn.classList.toggle('on', controls.autoRotate);
+});
 
 // ── Ölçü və animasiya ──
 function resize() {
