@@ -465,31 +465,26 @@ function makeFlag(tex, x, z) {
     const cres = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.018, 12, 32, Math.PI * 1.4), gold);       // aypara başlıq
     cres.position.set(0, FLAG_POLE + 0.42, 0); cres.rotation.z = Math.PI * 0.8; g.add(cres);
     add(new THREE.SphereGeometry(0.024, 12, 8), gold, 0.035, FLAG_POLE + 0.43, 0, g);
-    const ftx = fringedTexture(tex);
+    const ftx = tex; ftx.anisotropy = 8; ftx.userData = { aspect: tex.image.width / tex.image.height };
     const geo = new THREE.PlaneGeometry(1, 1, 90, 60); geo.translate(0.5, -0.5, 0);                     // baza: u 0..1 (dirəkdən fly-a), v 0..1 (yuxarıdan aşağı)
     const cloth = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ftx, side: THREE.DoubleSide, roughness: 0.7 }));
     cloth.position.set(0.035, FLAG_POLE + 0.12, 0); cloth.castShadow = true; g.add(cloth);
-    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, FLAG_H, 24), gold.clone()); // dirəyə tikilmiş kənar (qol)
-    sleeve.material.color.set(0xb98d1f); sleeve.position.set(0, FLAG_POLE + 0.12 - FLAG_H / 2, 0); g.add(sleeve);
     flags.push({ geo, base: geo.attributes.position.array.slice(), phase: Math.random() * 3, Lf: FLAG_H * ftx.userData.aspect });
 }
-const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.62;   // FLAG_VIS: sallanan hissənin görünən eni                 // FLAG_H: bayrağın eni (dirək boyunca)
+const FLAG_POLE = 3.6, FLAG_H = 0.9, FLAG_VIS = 0.8;   // FLAG_VIS: sallanan hissənin görünən eni                 // FLAG_H: bayrağın eni (dirək boyunca)
 makeFlag(AZ_FLAG, -10.6, -16.4);
 makeFlag(RS_FLAG, 6.0, -16.4);
 function waveFlags(t) {
-    // Eni dirəyə bir düz xətt üzrə tikilir (dirək boyunca şaquli tikiş); parça dirəyin YALNIZ bir tərəfində
-    // aşağı sallanıb yarım-konus kimi açılır — dirək parçanın içindən keçmir, külək yoxdur
+    // Rəsmi tədbir bayrağı (foto nümunəsi kimi): eni dirəyə şaquli tikili; üst kənar dirəyin başından çəp aşağı-sağa,
+    // alt kənar dirəyə yaxın düşür — yuxarıda dar, aşağıda geniş hamar səth, zolaqlar çəp; külək yoxdur
     flags.forEach(f => {
-        const p = f.geo.attributes.position.array, SPAN = Math.PI * 0.95, PHI = 0.85;   // PHI: yarım-konusun mərkəz istiqaməti (ön-sağ)
+        const p = f.geo.attributes.position.array;
         for (let i = 0; i < p.length; i += 3) {
-            const u = f.base[i], v = -f.base[i + 1];                                        // u: tikişdən fly-a, v: tikiş boyunca
-            const d = u * f.Lf;
-            const phi = PHI + (0.5 - v) * SPAN * Math.min(1, u * 3);                        // tikişdə hamısı bir xətt, aşağıda yelpiklənir
-            const R = 0.03 + 0.42 * (1 - Math.exp(-2.4 * u)) + Math.sin(v * Math.PI * 5) * 0.015 * u;
-            const drop = d * 1.05 + Math.sin(t * 0.5 + f.phase) * 0.003 * u;
-            p[i] = Math.sin(phi) * R;
-            p[i + 1] = -v * FLAG_H * (1 - 0.35 * Math.min(1, u * 2)) - drop;
-            p[i + 2] = Math.cos(phi) * R;
+            const u = f.base[i], v = -f.base[i + 1];                                        // u: tikişdən fly-a, v: eni (0 üst kənar, 1 alt kənar)
+            const g = 1 - Math.exp(-3.2 * u);                                                // tikişdən uzaqlaşdıqca açılır
+            p[i] = 0.035 + (1 - v) * FLAG_VIS * g;
+            p[i + 1] = -v * FLAG_H * (1 - 0.55 * g) - u * f.Lf * 1.35;
+            p[i + 2] = Math.sin((1 - v) * Math.PI) * 0.12 * g + Math.sin(t * 0.4 + f.phase) * 0.003 * u;   // hamar qabarıq (konusvari) səth
         }
         f.geo.attributes.position.needsUpdate = true; f.geo.computeVertexNormals();
     });
