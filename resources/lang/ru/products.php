@@ -128,6 +128,7 @@ return [
                 ['Как защищены данные?', 'Ключи доступа к соцсетям шифруются на сервере по AES-256 и не передаются в браузер. Есть двухфакторный вход, роли и права, журнал аудита; при отключении аккаунта ключи удаляются.'],
             ],
             'guides' => [
+                ['/blog-details/whatsapp-instagram-facebook-soobshcheniya-v-odnoj-paneli-2027', 'Сообщения WhatsApp, Instagram и Facebook в одной панели'],
                 ['/blog-details/instagram-magazin-ili-sajt-2026', 'Нужен ли сайт, если вы продаёте в Instagram?'],
                 ['/blog-details/stoimost-reklamy-instagram-facebook-azerbaydzhan-2027', 'Стоимость рекламы в Instagram и Facebook'],
                 ['/blog-details/stoimost-smm-azerbaydzhan-2026', 'Стоимость SMM'],

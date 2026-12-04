@@ -128,6 +128,7 @@ return [
                 ['How is data protected?', 'Social media access tokens are encrypted with AES-256 on the server and never sent to the browser. There is two-factor login, roles and permissions, and an audit log; tokens are deleted as soon as an account is disconnected.'],
             ],
             'guides' => [
+                ['/blog-details/whatsapp-instagram-facebook-messages-one-inbox-crm-2027', 'Managing WhatsApp, Instagram and Facebook messages in one inbox'],
                 ['/blog-details/instagram-shop-vs-website-2026', 'Do you need a website if you sell on Instagram?'],
                 ['/blog-details/instagram-facebook-ads-cost-azerbaijan-2027', 'Instagram and Facebook ads cost'],
                 ['/blog-details/smm-services-cost-azerbaijan-2026', 'SMM services cost'],

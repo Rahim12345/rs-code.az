@@ -128,6 +128,7 @@ return [
                 ['Məlumatlar necə qorunur?', 'Sosial şəbəkə giriş açarları serverdə AES-256 ilə şifrələnir və brauzerə göndərilmir. İki faktorlu giriş, rol və icazələr, audit jurnalı var; hesab ayrılan kimi açarlar silinir.'],
             ],
             'guides' => [
+                ['/blog-details/whatsapp-instagram-facebook-mesajlari-bir-panelde-2027', 'WhatsApp, Instagram və Facebook mesajlarını bir paneldə idarə etmək'],
                 ['/blog-details/instagram-magaza-ve-sayt-2026', 'Instagram mağazası varkən sayt lazımdırmı?'],
                 ['/blog-details/instagram-facebook-reklami-qiymeti-2027', 'Instagram və Facebook reklamı qiyməti'],
                 ['/blog-details/smm-xidmeti-qiymeti-2026', 'SMM xidməti qiyməti'],
