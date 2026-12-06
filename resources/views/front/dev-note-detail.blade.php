@@ -11,7 +11,7 @@
     $readMin = max(1, (int) ceil(str_word_count(strip_tags($body ?? '')) / 200));
 @endphp
 @section('title', $title . ' | Dev Notes')
-@section('description', strip_tags(Str::limit($body ?? '', 160)))
+@section('description', Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($body ?? '')))) ?: $title, 155))
 
 @push('styles')
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
@@ -239,10 +239,10 @@
                 <div class="mt-10 pt-6 border-t border-zinc-800/50 flex items-center gap-3">
                     <span class="text-zinc-600 text-xs">Digər dildə:</span>
                     @if($lang !== 'az')
-                    <a href="{{ route('front.lang', 'az') }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors">AZ</a>
+                    <a href="{{ route('front.lang', 'az') }}" rel="nofollow" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors">AZ</a>
                     @endif
                     @if($lang !== 'en')
-                    <a href="{{ route('front.lang', 'en') }}" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors">EN</a>
+                    <a href="{{ route('front.lang', 'en') }}" rel="nofollow" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors">EN</a>
                     @endif
                 </div>
                 @endif

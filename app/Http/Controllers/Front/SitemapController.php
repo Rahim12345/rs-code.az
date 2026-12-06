@@ -84,10 +84,12 @@ class SitemapController extends Controller
         // Real lastmod: son bloq yenilənməsi (hər gün "bu gün" yazmaq Google-da etibarı azaldır)
         $staticMod = Carbon::parse(DB::table('blogs')->max('updated_at') ?? now())->toDateString();
 
+        // lastmod yalnız bloq siyahısı ilə həqiqətən dəyişən səhifələrə; digər statik səhifələrdə saxta lastmod verilmir
+        $listingPaths = ['/', '/bloqlar', '/blogs', '/blogi'];
         foreach ($statics as [$path, $priority, $freq]) {
             $urls[] = [
                 'loc'        => $base . $path,
-                'lastmod'    => $staticMod,
+                'lastmod'    => in_array($path, $listingPaths, true) ? $staticMod : null,
                 'changefreq' => $freq,
                 'priority'   => $priority,
             ];

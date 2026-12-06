@@ -41,11 +41,11 @@ class BlogDetailsController extends Controller
 
         DB::table('blogs')->where('id', $blog->id)->increment('views');
 
-        // Header üçün birbaşa dil linklərini paylaş
+        // Header üçün birbaşa dil linkləri — təmiz kanonik URL (?lang= dublikatı yox; dil slug-dan təyin olunur)
         \View::share('blogLangLinks', [
-            'az' => '/blog-details/' . $blog->slug_az . '?lang=az',
-            'en' => '/blog-details/' . ($blog->slug_en ?: $blog->slug_az) . '?lang=en',
-            'ru' => '/blog-details/' . ($blog->slug_ru ?: $blog->slug_az) . '?lang=ru',
+            'az' => '/blog-details/' . $blog->slug_az,
+            'en' => '/blog-details/' . ($blog->slug_en ?: $blog->slug_az),
+            'ru' => '/blog-details/' . ($blog->slug_ru ?: $blog->slug_az),
         ]);
 
         return view('front.blog-details', compact('blog'));

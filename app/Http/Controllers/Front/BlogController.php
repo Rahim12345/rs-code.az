@@ -10,7 +10,7 @@ class BlogController extends Controller
 {
     public function index()
     {
-        $data['blogs'] = DB::table('blogs')->orderByDesc('id')->get();
+        $data['blogs'] = DB::table('blogs')->where('noindex', false)->orderByDesc('id')->get();
         return view('front.blogs', $data);
     }
 }
