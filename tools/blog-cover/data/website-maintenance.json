@@ -1,0 +1,4 @@
+{"name": "website-maintenance", "year": "2027",
+ "az": ["Sayta texniki", "dəstək", "Qiymət · Nələr daxildir", "Yeniləmə, ehtiyat nüsxə, təhlükəsizlik və aylıq yoxlama siyahısı", "Dəstək", [["Ehtiyat nüsxə", "Gündəlik", "fayl + baza"], ["Monitorinq ★", "24/7", "uptime"], ["PHP 8.2", "31.12.2026", "dəstək bitir"]]],
+ "en": ["Website", "maintenance", "Cost · What's included", "Updates, backups, security and a monthly checklist", "Support", [["Backups", "Daily", "files + DB"], ["Monitoring ★", "24/7", "uptime"], ["PHP 8.2", "31.12.2026", "end of support"]]],
+ "ru": ["Техподдержка", "сайта", "Цена · Что входит", "Обновления, бэкапы, безопасность и ежемесячный чек-лист", "Поддержка", [["Бэкапы", "Ежедневно", "файлы + БД"], ["Мониторинг ★", "24/7", "uptime"], ["PHP 8.2", "31.12.2026", "конец поддержки"]]]}
