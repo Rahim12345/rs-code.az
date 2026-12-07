@@ -14,7 +14,7 @@ class IndexController extends Controller
     {
         $data['about']    = DB::table('abouts')->first();
         $data['partners'] = DB::table('partners')->get();
-        $data['blogs']    = DB::table('blogs')->orderByDesc('id')->limit(6)->get();
+        $data['blogs']    = DB::table('blogs')->where('noindex', false)->orderByDesc('id')->limit(6)->get();
         $data['comments'] = DB::table('comments')->get();
         // Əvvəl admin-də "ana səhifə" işarələnənlər; azdırsa ən son əlavə olunan layihələrlə tamamlanır
         $projects = Project::with('images')->where('home', 1)->orderBy('order_no', 'asc')->limit(3)->get();
