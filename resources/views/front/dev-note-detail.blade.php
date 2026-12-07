@@ -11,6 +11,8 @@
     $readMin = max(1, (int) ceil(str_word_count(strip_tags($body ?? '')) / 200));
 @endphp
 @section('title', $title . ' | Dev Notes')
+{{-- 2026-12-07 SEO bərpası: şəxsi qısa kod qeydləri indeksdən çıxarılır (Rahim təsdiqi A) --}}
+@section('robots', 'noindex, follow')
 @section('description', Str::limit(trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($body ?? '')))) ?: $title, 155))
 
 @push('styles')

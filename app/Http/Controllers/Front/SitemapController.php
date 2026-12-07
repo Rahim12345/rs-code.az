@@ -126,16 +126,7 @@ class SitemapController extends Controller
             }
         }
 
-        // ── Dev Notes (public) ─────────────────────────────────────────
-        $notes = DB::table('notes')->orderByDesc('id')->get(['id', 'updated_at']);
-        foreach ($notes as $note) {
-            $urls[] = [
-                'loc'        => $base . '/dev-notes/' . $note->id,
-                'lastmod'    => Carbon::parse($note->updated_at)->toDateString(),
-                'changefreq' => 'monthly',
-                'priority'   => 0.5,
-            ];
-        }
+        // Dev Notes sitemap-də yoxdur: noindex (2026-12-07 SEO bərpası, Rahim təsdiqi A)
 
         $content = view('front.sitemap', compact('urls'))->render();
 

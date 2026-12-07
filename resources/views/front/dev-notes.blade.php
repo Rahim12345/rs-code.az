@@ -5,6 +5,8 @@
     $allNotes   = $notes->flatten();
 @endphp
 @section('title', 'Dev Notes | RS Code')
+{{-- 2026-12-07 SEO bərpası: şəxsi qısa kod qeydləri indeksdən çıxarılır (Rahim təsdiqi A) --}}
+@section('robots', 'noindex, follow')
 @section('description', 'Kodlaşdırma qeydləri — PHP, Laravel, JavaScript, SQL, Git və digər texniki mövzular.')
 
 @push('styles')
