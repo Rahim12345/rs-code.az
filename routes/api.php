@@ -55,6 +55,10 @@ Route::prefix('ai')->middleware(['throttle:120,1', \App\Http\Middleware\AiTasksT
     Route::get('/tasks/open',    [\App\Http\Controllers\Api\AiTaskApiController::class, 'open']);
     Route::post('/tasks',        [\App\Http\Controllers\Api\AiTaskApiController::class, 'store']);
     Route::patch('/tasks/{task}',[\App\Http\Controllers\Api\AiTaskApiController::class, 'update']);
+    // Vakansiya izləyicisi (job_watch.py)
+    Route::get('/jobs',         [\App\Http\Controllers\Api\JobApplicationApiController::class, 'index']);
+    Route::post('/jobs',        [\App\Http\Controllers\Api\JobApplicationApiController::class, 'store']);
+    Route::patch('/jobs/{job}', [\App\Http\Controllers\Api\JobApplicationApiController::class, 'update'])->whereNumber('job');
 });
 
 // Fallback

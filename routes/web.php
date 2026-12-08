@@ -144,6 +144,13 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::delete('/tools/send-credentials/drafts/{id}', 'App\Http\Controllers\Admin\CredentialMailController@destroyDraft')
         ->whereNumber('id')->name('admin.tools.send-credentials.draft.delete');
 
+    // Vakansiyalar — şəxsi iş axtarışı (job_watch.py API ilə doldurur)
+    Route::get('/jobs', 'App\Http\Controllers\Admin\JobApplicationController@index')->name('admin.jobs');
+    Route::post('/jobs/{job}', 'App\Http\Controllers\Admin\JobApplicationController@update')
+        ->whereNumber('job')->name('admin.jobs.update');
+    Route::post('/jobs/{job}/delete', 'App\Http\Controllers\Admin\JobApplicationController@destroy')
+        ->whereNumber('job')->name('admin.jobs.delete');
+
 });
 
 Route::prefix('admin')->middleware('isLogin')->group(static function () {
