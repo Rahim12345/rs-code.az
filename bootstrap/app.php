@@ -37,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Validasiya xətasında bu sahələr session-a (old input) yazılmır
+        $exceptions->dontFlash(['credential_password']);
+
         // MySQL qısa müddətə əlçatmaz olanda 500 əvəzinə 503 + Retry-After qaytar —
         // Google bunu müvəqqəti hesab edir və səhifəni sonra yenidən yoxlayır
         $exceptions->render(function (\Illuminate\Database\QueryException $e) {

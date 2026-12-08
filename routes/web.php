@@ -135,6 +135,11 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::post('/edit-comment/{id}', 'App\Http\Controllers\Admin\CommentController@update');
     Route::post('/delete-comment', 'App\Http\Controllers\Admin\CommentController@delete');
 
+    // Gizli alət: müştəriyə giriş məlumatı (parol saxlanmır)
+    Route::get('/tools/send-credentials', 'App\Http\Controllers\Admin\CredentialMailController@index')->name('admin.tools.send-credentials');
+    Route::post('/tools/send-credentials', 'App\Http\Controllers\Admin\CredentialMailController@send')
+        ->middleware('throttle:10,1')->name('admin.tools.send-credentials.send');
+
 });
 
 Route::prefix('admin')->middleware('isLogin')->group(static function () {
