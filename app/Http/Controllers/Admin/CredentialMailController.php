@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Mail\ClientCredentialsMail;
+use App\Models\CredentialMailDraft;
 use App\Models\CredentialMailLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,12 +21,15 @@ class CredentialMailController extends Controller
     /** Formadakı parol sahəsinin adı — bootstrap/app.php-də dontFlash-dadır. */
     public const PASSWORD_FIELD = 'credential_password';
 
-    public function index()
+    public function index(Request $request)
     {
-        $logs = CredentialMailLog::latest()->limit(20)->get();
+        $logs   = CredentialMailLog::latest()->limit(20)->get();
+        $drafts = CredentialMailDraft::latest()->get();
+        // «Doldur» — ?draft=ID formanı qaralama sahələri ilə doldurur (parol boş qalır)
+        $draft  = $request->filled('draft') ? CredentialMailDraft::find((int) $request->query('draft')) : null;
 
         return response()
-            ->view('back.tools.send-credentials', compact('logs'))
+            ->view('back.tools.send-credentials', compact('logs', 'drafts', 'draft'))
             ->header('X-Robots-Tag', 'noindex, nofollow')
             ->header('Cache-Control', 'no-store, private');
     }
@@ -40,6 +44,7 @@ class CredentialMailController extends Controller
             'username'            => ['required', 'string', 'max:255'],
             self::PASSWORD_FIELD  => ['required', 'string', 'max:255'],
             'note'                => ['nullable', 'string', 'max:2000'],
+            'draft_id'            => ['nullable', 'integer'],
         ]);
 
         $safeInput = $request->except(self::PASSWORD_FIELD, '_token');
@@ -80,7 +85,49 @@ class CredentialMailController extends Controller
 
         CredentialMailLog::create($log + ['status' => 'sent']);
 
+        // Uğurla göndərilən qaralama avtomatik silinir
+        if (! empty($data['draft_id'])) {
+            CredentialMailDraft::whereKey($data['draft_id'])->delete();
+        }
+
         return redirect()->route('admin.tools.send-credentials')
             ->with('success', "Giriş məlumatı göndərildi: {$data['recipient_email']} ({$data['project_name']}).");
+    }
+
+    /**
+     * Qaralama kimi saxla — parol sahəsi QƏSDƏN oxunmur və saxlanmır.
+     */
+    public function saveDraft(Request $request)
+    {
+        $data = $request->validate([
+            'recipient_email' => ['required', 'email', 'max:255'],
+            'recipient_name'  => ['nullable', 'string', 'max:255'],
+            'project_name'    => ['required', 'string', 'max:255'],
+            'login_url'       => ['nullable', 'url', 'max:500'],
+            'username'        => ['nullable', 'string', 'max:255'],
+            'note'            => ['nullable', 'string', 'max:2000'],
+            'draft_id'        => ['nullable', 'integer'],
+        ]);
+
+        $fields = collect($data)->only([
+            'recipient_email', 'recipient_name', 'project_name', 'login_url', 'username', 'note',
+        ])->all();
+
+        $draft = ! empty($data['draft_id']) ? CredentialMailDraft::find($data['draft_id']) : null;
+        if ($draft) {
+            $draft->update($fields);
+        } else {
+            $draft = CredentialMailDraft::create($fields + ['created_by' => Auth::id()]);
+        }
+
+        return redirect()->route('admin.tools.send-credentials')
+            ->with('success', "Qaralama saxlanıldı: {$draft->recipient_email} ({$draft->project_name}). Parol saxlanmadı.");
+    }
+
+    public function destroyDraft(int $id)
+    {
+        CredentialMailDraft::whereKey($id)->delete();
+
+        return redirect()->route('admin.tools.send-credentials')->with('success', 'Qaralama silindi.');
     }
 }

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\ClientCredentialsMail;
 use App\Models\Admin;
+use App\Models\CredentialMailDraft;
 use App\Models\CredentialMailLog;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ class SendCredentialsToolTest extends TestCase
             $t->timestamps();
         });
         (require database_path('migrations/2026_12_08_000000_create_credential_mail_logs_table.php'))->up();
+        (require database_path('migrations/2026_12_08_100000_create_credential_mail_drafts_table.php'))->up();
     }
 
     private function admin(): Admin
@@ -160,5 +162,75 @@ class SendCredentialsToolTest extends TestCase
             $tail = substr(File::get($logFile), $before);
             $this->assertStringNotContainsString(self::SECRET, $tail);
         }
+    }
+
+    public function test_drafts_table_has_no_password_column(): void
+    {
+        $columns = Schema::getColumnListing('credential_mail_drafts');
+        $this->assertNotEmpty($columns);
+        foreach ($columns as $c) {
+            $this->assertStringNotContainsString('pass', strtolower($c));
+        }
+    }
+
+    public function test_save_draft_does_not_store_password_and_send_deletes_it(): void
+    {
+        Mail::fake();
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/tools/send-credentials/drafts', $this->payload())
+            ->assertRedirect(route('admin.tools.send-credentials'))
+            ->assertSessionHas('success');
+
+        Mail::assertNothingSent();
+        $draft = CredentialMailDraft::firstOrFail();
+        $this->assertSame('Basic Academy ERP', $draft->project_name);
+        $this->assertSame('https://erp.example.com/login', $draft->login_url);
+        $this->assertSame($admin->id, $draft->created_by);
+        $this->assertStringNotContainsString(self::SECRET, json_encode(DB::table('credential_mail_drafts')->get()));
+        $this->assertStringNotContainsString(self::SECRET, serialize(session()->all()));
+
+        // «Doldur» — sahələr dolur, parol boş
+        $this->actingAs($admin)
+            ->get('/admin/tools/send-credentials?draft=' . $draft->id)
+            ->assertOk()
+            ->assertSee('value="https://erp.example.com/login"', false)
+            ->assertSee('name="draft_id" value="' . $draft->id . '"', false)
+            ->assertDontSee(self::SECRET);
+
+        // Göndər — qaralama silinir
+        $this->actingAs($admin)
+            ->post('/admin/tools/send-credentials', $this->payload(['draft_id' => $draft->id]))
+            ->assertSessionHas('success');
+
+        Mail::assertSent(ClientCredentialsMail::class);
+        $this->assertSame(0, CredentialMailDraft::count());
+    }
+
+    public function test_draft_can_be_updated_and_deleted(): void
+    {
+        $admin = $this->admin();
+        $draft = CredentialMailDraft::create(['recipient_email' => 'a@b.az', 'project_name' => 'X']);
+
+        $this->actingAs($admin)
+            ->post('/admin/tools/send-credentials/drafts', $this->payload(['draft_id' => $draft->id, 'project_name' => 'Y']))
+            ->assertRedirect();
+        $this->assertSame(1, CredentialMailDraft::count());
+        $this->assertSame('Y', $draft->fresh()->project_name);
+
+        $this->actingAs($admin)
+            ->delete('/admin/tools/send-credentials/drafts/' . $draft->id)
+            ->assertRedirect(route('admin.tools.send-credentials'));
+        $this->assertSame(0, CredentialMailDraft::count());
+    }
+
+    public function test_guest_cannot_touch_drafts(): void
+    {
+        $draft = CredentialMailDraft::create(['recipient_email' => 'a@b.az', 'project_name' => 'X']);
+
+        $this->post('/admin/tools/send-credentials/drafts', $this->payload())->assertRedirect('/admin/login');
+        $this->delete('/admin/tools/send-credentials/drafts/' . $draft->id)->assertRedirect('/admin/login');
+        $this->assertSame(1, CredentialMailDraft::count());
     }
 }

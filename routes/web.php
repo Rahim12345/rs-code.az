@@ -139,6 +139,10 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::get('/tools/send-credentials', 'App\Http\Controllers\Admin\CredentialMailController@index')->name('admin.tools.send-credentials');
     Route::post('/tools/send-credentials', 'App\Http\Controllers\Admin\CredentialMailController@send')
         ->middleware('throttle:10,1')->name('admin.tools.send-credentials.send');
+    Route::post('/tools/send-credentials/drafts', 'App\Http\Controllers\Admin\CredentialMailController@saveDraft')
+        ->middleware('throttle:30,1')->name('admin.tools.send-credentials.draft');
+    Route::delete('/tools/send-credentials/drafts/{id}', 'App\Http\Controllers\Admin\CredentialMailController@destroyDraft')
+        ->whereNumber('id')->name('admin.tools.send-credentials.draft.delete');
 
 });
 
