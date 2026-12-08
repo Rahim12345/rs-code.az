@@ -196,7 +196,7 @@ class SendCredentialsToolTest extends TestCase
             ->get('/admin/tools/send-credentials?draft=' . $draft->id)
             ->assertOk()
             ->assertSee('value="https://erp.example.com/login"', false)
-            ->assertSee('name="draft_id" value="' . $draft->id . '"', false)
+            ->assertSee('x-model="f.draft_id" value="' . $draft->id . '"', false)
             ->assertDontSee(self::SECRET);
 
         // Göndər — qaralama silinir
@@ -232,5 +232,27 @@ class SendCredentialsToolTest extends TestCase
         $this->post('/admin/tools/send-credentials/drafts', $this->payload())->assertRedirect('/admin/login');
         $this->delete('/admin/tools/send-credentials/drafts/' . $draft->id)->assertRedirect('/admin/login');
         $this->assertSame(1, CredentialMailDraft::count());
+    }
+
+    public function test_offcanvas_reopens_after_validation_error_without_password(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->from('/admin/tools/send-credentials')
+            ->post('/admin/tools/send-credentials', $this->payload(['login_url' => 'yanlis-link']))
+            ->assertSessionHasErrors('login_url');
+
+        $html = $this->actingAs($admin)->get('/admin/tools/send-credentials')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/credTool\(.*,\s*true\)/s', html_entity_decode($html));
+        $this->assertStringContainsString('Basic Academy ERP', $html);
+        $this->assertStringNotContainsString(self::SECRET, $html);
+    }
+
+    public function test_offcanvas_closed_on_plain_visit(): void
+    {
+        $html = $this->actingAs($this->admin())->get('/admin/tools/send-credentials')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/credTool\(.*,\s*false\)/s', html_entity_decode($html));
     }
 }
