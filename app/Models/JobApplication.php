@@ -40,8 +40,8 @@ class JobApplication extends Model
     ];
 
     protected $casts = [
-        'published_at' => 'date',
-        'deadline_at'  => 'date',
+        'published_at' => 'date:Y-m-d',
+        'deadline_at'  => 'date:Y-m-d',
         'applied_at'   => 'datetime',
         'response_at'  => 'datetime',
     ];

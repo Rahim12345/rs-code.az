@@ -107,6 +107,11 @@ class JobApplicationsTest extends TestCase
 
         $this->getJson('/api/ai/jobs?url=' . urlencode('https://jobsearch.az/vacancies/php-developer-123'), $this->api())
             ->assertOk()->assertJson(['exists' => true, 'job' => ['title' => 'PHP Developer']]);
+
+        // tarix sahələri saat qurşağı sürüşməsi olmadan Y-m-d
+        $this->postJson('/api/ai/jobs', $this->job(['url' => 'https://a.az/dl', 'deadline_at' => '2027-01-31']), $this->api());
+        $this->getJson('/api/ai/jobs?url=' . urlencode('https://a.az/dl'), $this->api())
+            ->assertJsonPath('job.deadline_at', '2027-01-31');
     }
 
     public function test_patch_updates_status_and_stamps_applied_at(): void
