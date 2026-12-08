@@ -35,7 +35,8 @@ class JobApplicationApiController extends Controller
 
     /**
      * POST /api/ai/jobs — url üzrə upsert. Mövcuddursa təkrar yaratmır,
-     * yalnız boş sahələri doldurur (statusa toxunmur).
+     * yalnız boş sahələri doldurur (statusa toxunmur); status tapildi/qaralama
+     * deyilsə (gonderildi, atlandi...) heç nə dəyişmir.
      */
     public function store(Request $request)
     {
@@ -52,6 +53,11 @@ class JobApplicationApiController extends Controller
             $job = JobApplication::create($data);
 
             return response()->json(['ok' => true, 'id' => $job->id, 'created' => true, 'status' => $job->status], 201);
+        }
+
+        // Artıq üzərində iş görülmüş (göndərilmiş, atlanmış və s.) yazılara toxunulmur
+        if (! in_array($job->status, JobApplication::PENDING, true)) {
+            return response()->json(['ok' => true, 'id' => $job->id, 'created' => false, 'status' => $job->status, 'filled' => []]);
         }
 
         $filled = [];

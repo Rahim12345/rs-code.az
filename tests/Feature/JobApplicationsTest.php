@@ -74,7 +74,7 @@ class JobApplicationsTest extends TestCase
     {
         $this->postJson('/api/ai/jobs', $this->job(), $this->api())->assertStatus(201);
         $job = JobApplication::first();
-        $job->update(['status' => 'gonderildi']);
+        $job->update(['status' => 'qaralama']);
 
         $this->postJson('/api/ai/jobs', $this->job([
             'url'           => 'https://jobsearch.az/vacancies/php-developer-123/',
@@ -82,14 +82,20 @@ class JobApplicationsTest extends TestCase
             'company'       => 'Başqa MMC',
             'contact_email' => 'hr@test.az',
             'status'        => 'tapildi',
-        ]), $this->api())->assertOk()->assertJson(['created' => false, 'status' => 'gonderildi', 'filled' => ['contact_email']]);
+        ]), $this->api())->assertOk()->assertJson(['created' => false, 'status' => 'qaralama', 'filled' => ['contact_email']]);
 
         $job->refresh();
         $this->assertSame(1, JobApplication::count());
         $this->assertSame('PHP Developer', $job->title);
         $this->assertSame('Test MMC', $job->company);
         $this->assertSame('hr@test.az', $job->contact_email);
-        $this->assertSame('gonderildi', $job->status);
+        $this->assertSame('qaralama', $job->status);
+
+        // göndərilmiş/atlanmış yazıya toxunulmur
+        $job->update(['status' => 'gonderildi']);
+        $this->postJson('/api/ai/jobs', $this->job(['salary' => '2000 AZN']), $this->api())
+            ->assertOk()->assertJson(['created' => false, 'status' => 'gonderildi', 'filled' => []]);
+        $this->assertNull($job->fresh()->salary);
     }
 
     public function test_get_by_url(): void
