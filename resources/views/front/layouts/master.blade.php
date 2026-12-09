@@ -160,7 +160,7 @@
           "sameAs": [
             "https://www.instagram.com/rs_code.az",
             "https://www.facebook.com/rscode.az",
-            "https://www.linkedin.com/company/rscode"
+            "https://www.linkedin.com/company/rs-code-az"
           ],
           "knowsAbout": [
             "Veb sayt hazırlanması",
