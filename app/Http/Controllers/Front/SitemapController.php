@@ -25,6 +25,7 @@ class SitemapController extends Controller
             ['/bloqlar', 0.9, 'daily'],
             ['/suallar', 0.6, 'monthly'],
             // EN
+            ['/en', 1.0, 'daily'],
             ['/about', 0.8, 'monthly'],
             ['/contact', 0.7, 'monthly'],
             ['/services', 0.9, 'weekly'],
@@ -32,6 +33,7 @@ class SitemapController extends Controller
             ['/blogs', 0.9, 'daily'],
             ['/faq', 0.6, 'monthly'],
             // RU
+            ['/ru', 1.0, 'daily'],
             ['/o-nas', 0.8, 'monthly'],
             ['/kontakty', 0.7, 'monthly'],
             ['/uslugi', 0.9, 'weekly'],
@@ -85,7 +87,7 @@ class SitemapController extends Controller
         $staticMod = Carbon::parse(DB::table('blogs')->max('updated_at') ?? now())->toDateString();
 
         // lastmod yalnız bloq siyahısı ilə həqiqətən dəyişən səhifələrə; digər statik səhifələrdə saxta lastmod verilmir
-        $listingPaths = ['/', '/bloqlar', '/blogs', '/blogi'];
+        $listingPaths = ['/', '/en', '/ru', '/bloqlar', '/blogs', '/blogi'];
         foreach ($statics as [$path, $priority, $freq]) {
             $urls[] = [
                 'loc'        => $base . $path,
@@ -96,10 +98,15 @@ class SitemapController extends Controller
         }
 
         // ── Blogs ─────────────────────────────────────────────────────
-        $blogs = DB::table('blogs')->where('noindex', false)->orderByDesc('id')->get(['slug_az', 'slug_en', 'slug_ru', 'updated_at']);
+        $blogs = DB::table('blogs')->where('noindex', false)->orderByDesc('id')->get(['slug_az', 'slug_en', 'slug_ru', 'noindex_langs', 'updated_at']);
         foreach ($blogs as $blog) {
             $mod = Carbon::parse($blog->updated_at)->toDateString();
+            // Ayrıca noindex edilmiş dil versiyaları sitemap-ə düşmür (2026-12-10, plan F)
+            $skipLangs = array_filter(array_map('trim', explode(',', (string) ($blog->noindex_langs ?? ''))));
             foreach (['slug_az', 'slug_en', 'slug_ru'] as $col) {
+                if (in_array(substr($col, 5), $skipLangs, true)) {
+                    continue;
+                }
                 if ($blog->$col) {
                     $urls[] = [
                         'loc'        => $base . '/blog-details/' . $blog->$col,

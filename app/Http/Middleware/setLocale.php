@@ -20,6 +20,10 @@ class setLocale
      * so the entire site switches to that language.
      */
     protected array $slugLang = [
+        // Ana səhifə — hər dilin öz URL-i (hreflang üçün): / = AZ, /en, /ru
+        ''   => 'az',
+        'en' => 'en',
+        'ru' => 'ru',
         // Azerbaijani slugs — main pages
         'haqqimizda' => 'az',
         'elaqe'      => 'az',

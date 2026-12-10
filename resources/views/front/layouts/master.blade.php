@@ -24,6 +24,9 @@
 
         // Hreflang map — every AZ / EN / RU path triple
         $hreflangMap = [
+            '/'                                 => ['az'=>'/',                                 'en'=>'/en',                           'ru'=>'/ru'],
+            '/en'                               => ['az'=>'/',                                 'en'=>'/en',                           'ru'=>'/ru'],
+            '/ru'                               => ['az'=>'/',                                 'en'=>'/en',                           'ru'=>'/ru'],
             '/haqqimizda'                       => ['az'=>'/haqqimizda',                       'en'=>'/about',                        'ru'=>'/o-nas'],
             '/about'                            => ['az'=>'/haqqimizda',                       'en'=>'/about',                        'ru'=>'/o-nas'],
             '/o-nas'                            => ['az'=>'/haqqimizda',                       'en'=>'/about',                        'ru'=>'/o-nas'],

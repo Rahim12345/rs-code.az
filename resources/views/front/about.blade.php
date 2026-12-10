@@ -1,6 +1,10 @@
 @extends('front.layouts.master')
 @section('title', __('meta.about.title'))
 @section('description', __('meta.about.desc'))
+{{-- 2026-12-10 E-E-A-T: bloq müəllifinin Person schema-sı (BlogPosting.author eyni @id-yə bağlanır) --}}
+@push('head_extra')
+<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + rs_author_person(app()->getLocale()), JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES) !!}</script>
+@endpush
 @include('front.partials.page-schema', ['key' => 'about', 'service' => false])
 
 @section('content')
@@ -109,7 +113,7 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8">
             @foreach($works as $member)
-            <div class="group text-center">
+            <div class="group text-center scroll-mt-28" id="{{ Str::slug($member->full_name) }}">
                 <div class="relative mb-4 mx-auto w-36 h-36 sm:w-44 sm:h-44">
                     <div class="absolute inset-0 bg-gradient-to-br from-violet-600/20 to-transparent rounded-2xl group-hover:from-violet-600/40 transition-all duration-300"></div>
                     <img src="{{ $member->src ? asset($member->src) : 'https://picsum.photos/seed/member-'.$member->id.'/200/200' }}"

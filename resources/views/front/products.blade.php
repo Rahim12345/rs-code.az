@@ -35,7 +35,7 @@
     <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(600px circle at 85% -10%, rgb(109 40 217 / .22), transparent 70%);-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent);mask-image:linear-gradient(to bottom,#000 55%,transparent)"></div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
         <nav class="flex items-center justify-center gap-2 text-xs text-zinc-500 mb-6">
-            <a href="/" class="hover:text-violet-400 transition-colors">RS Code</a>
+            <a href="{{ lurl('home') }}" class="hover:text-violet-400 transition-colors">RS Code</a>
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             <span class="text-zinc-300">{{ __('products.label') }}</span>
         </nav>

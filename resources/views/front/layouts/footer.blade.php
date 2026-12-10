@@ -13,7 +13,7 @@
 
             {{-- Brand --}}
             <div class="lg:col-span-1">
-                <a href="/" class="block mb-4">
+                <a href="{{ lurl('home') }}" class="block mb-4">
                     <img src="{{ asset('img/rs-code.png') }}?v=3" alt="RS Code" class="logo-dark h-9 w-auto" width="827" height="192"><img src="{{ asset('img/rs-code-light.png') }}?v=3" alt="RS Code" class="logo-light h-9 w-auto" width="827" height="192">
                 </a>
                 <p class="text-zinc-400 text-sm leading-relaxed mb-5">

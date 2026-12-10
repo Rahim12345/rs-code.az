@@ -169,6 +169,9 @@ Route::get('/offline',     fn() => view('front.offline'));
 
 Route::middleware('locale')->group(static function () {
     Route::get('/', "App\Http\Controllers\Front\IndexController@index");
+    // 2026-12-10 SEO: ana səhifənin EN/RU versiyaları ayrıca URL-də (qarşılıqlı hreflang + x-default)
+    Route::get('/en', "App\Http\Controllers\Front\IndexController@index");
+    Route::get('/ru', "App\Http\Controllers\Front\IndexController@index");
 
     Route::post('/brif-modal-one', [PagesController::class, 'brifModalOne'])
         ->name('front.brif.modal.one');

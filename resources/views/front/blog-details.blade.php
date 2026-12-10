@@ -33,10 +33,22 @@
 @section('title',          $metaTitle)
 @section('description',    $metaDesc)
 @section('keywords',       $metaKw)
-@section('author',         'RS Code')
+@section('author',         __('author.name'))
 @section('canonical',      $canonical)
 @section('og_type',        'article')
-@if(!empty($blog->noindex))
+@php
+    // 2026-12-10 SEO bərpası (plan F): ayrı dil versiyası noindex ola bilər (blogs.noindex_langs, məs. 'en')
+    $noindexLangs = array_filter(array_map('trim', explode(',', (string) ($blog->noindex_langs ?? ''))));
+    $pageNoindex  = !empty($blog->noindex) || in_array($lang, $noindexLangs, true);
+    // hreflang yalnız indekslənən dil versiyaları arasında (noindex səhifəyə hreflang verilmir)
+    $hlSlugs = [];
+    foreach (['az', 'en', 'ru'] as $hl) {
+        $hs = $blog->{'slug_' . $hl} ?? null;
+        if ($hs && !in_array($hl, $noindexLangs, true)) $hlSlugs[$hl] = $hs;
+    }
+    $showHreflang = !$pageNoindex && count($hlSlugs) >= 2;
+@endphp
+@if($pageNoindex)
 @section('robots', 'noindex, follow')
 @endif
 @section('og_title',       strip_tags($metaTitle))
@@ -44,15 +56,17 @@
 @section('og_image',       $imgSrc)
 @section('og_published',   $publishedAt)
 @section('og_modified',    $modifiedAt)
-@section('article_author', 'RS Code')
+@section('article_author', __('author.name'))
 @section('article_section','Blog')
 @section('article_tag',    $metaKw)
 
 @section('hreflang')
-<link rel="alternate" hreflang="az"        href="https://rs-code.az/blog-details/{{ $slugAz }}">
-<link rel="alternate" hreflang="en"        href="https://rs-code.az/blog-details/{{ $slugEn }}">
-<link rel="alternate" hreflang="ru"        href="https://rs-code.az/blog-details/{{ $slugRu }}">
-<link rel="alternate" hreflang="x-default" href="https://rs-code.az/blog-details/{{ $slugAz }}">
+@if($showHreflang)
+@foreach($hlSlugs as $hl => $hs)
+<link rel="alternate" hreflang="{{ $hl }}"        href="https://rs-code.az/blog-details/{{ $hs }}">
+@endforeach
+<link rel="alternate" hreflang="x-default" href="https://rs-code.az/blog-details/{{ $hlSlugs['az'] ?? reset($hlSlugs) }}">
+@endif
 @endsection
 
 @php
@@ -66,13 +80,8 @@
         'datePublished'   => $publishedAt,
         'dateModified'    => $modifiedAt,
         'inLanguage'      => $lang,
-        'author'          => [
-            '@type' => 'Organization',
-            '@id'   => 'https://rs-code.az/#organization',
-            'name'  => 'RS Code',
-            'url'   => 'https://rs-code.az',
-            'logo'  => ['@type' => 'ImageObject', 'url' => 'https://rs-code.az/img/rs-code.png'],
-        ],
+        // 2026-12-10 E-E-A-T: müəllif real şəxsdir (Person), About səhifəsindəki komanda üzvünə bağlanır
+        'author'          => rs_author_person($lang),
         'publisher'       => [
             '@type' => 'Organization',
             '@id'   => 'https://rs-code.az/#organization',
@@ -90,7 +99,7 @@
         '@context'        => 'https://schema.org',
         '@type'           => 'BreadcrumbList',
         'itemListElement' => [
-            ['@type' => 'ListItem', 'position' => 1, 'name' => ['az' => 'Ana səhifə', 'en' => 'Home', 'ru' => 'Главная'][$lang] ?? 'Ana səhifə', 'item' => 'https://rs-code.az/'],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => ['az' => 'Ana səhifə', 'en' => 'Home', 'ru' => 'Главная'][$lang] ?? 'Ana səhifə', 'item' => 'https://rs-code.az' . (['az' => '/', 'en' => '/en', 'ru' => '/ru'][$lang] ?? '/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => ['az' => 'Bloq', 'en' => 'Blog', 'ru' => 'Блог'][$lang] ?? 'Bloq', 'item' => 'https://rs-code.az' . $blogListUrl],
             ['@type' => 'ListItem', 'position' => 3, 'name' => strip_tags($title), 'item' => $canonical],
         ],
@@ -127,7 +136,7 @@
                 </svg>
                 <span>{{ $date }}</span>
                 <span class="w-1 h-1 rounded-full bg-zinc-700"></span>
-                <span>RS Code</span>
+                <a href="{{ __('author.about_url') }}#rahim-suleymanov" rel="author" class="hover:text-violet-400 transition-colors">{{ __('author.name') }}</a>
             </div>
         </div>
 
@@ -183,6 +192,25 @@
                     }
                 });
                 </script>
+                {{-- Müəllif bloku (E-E-A-T, 2026-12-10) --}}
+                <div class="mt-10 p-5 sm:p-6 bg-zinc-900/40 border border-zinc-800/50 rounded-2xl flex gap-4 items-start">
+                    <div class="shrink-0 w-12 h-12 rounded-full bg-violet-700/30 border border-violet-500/30 flex items-center justify-center text-violet-300 font-bold text-sm" aria-hidden="true">RS</div>
+                    <div>
+                        <p class="text-zinc-500 text-xs uppercase tracking-wider mb-1">{{ __('author.label') }}</p>
+                        <p class="text-white font-semibold">
+                            <a href="{{ __('author.about_url') }}#rahim-suleymanov" rel="author" class="hover:text-violet-400 transition-colors">{{ __('author.name') }}</a>
+                            <span class="text-zinc-500 font-normal text-sm">— {{ __('author.role') }}</span>
+                        </p>
+                        <p class="text-zinc-400 text-sm leading-relaxed mt-2">{{ __('author.bio') }}</p>
+                        <p class="text-sm mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                            <a href="{{ __('author.about_url') }}#rahim-suleymanov" class="text-violet-400 hover:text-violet-300">{{ __('author.about_link') }} →</a>
+                            <a href="{{ __('author.works_url') }}" class="text-violet-400 hover:text-violet-300">{{ __('author.works_link') }} →</a>
+                            <a href="/mehsullar/kursometr" class="text-violet-400 hover:text-violet-300">Kursometr →</a>
+                            <a href="/mehsullar/rspos" class="text-violet-400 hover:text-violet-300">RS POS →</a>
+                        </p>
+                    </div>
+                </div>
+
                 {{-- Share --}}
                 <div class="mt-10 pt-8 border-t border-zinc-800/50 flex items-center gap-4">
                     <span class="text-zinc-500 text-sm">{{ ['az'=>'Paylaş:','en'=>'Share:','ru'=>'Поделиться:'][$lang] ?? 'Paylaş:' }}</span>
