@@ -188,6 +188,8 @@ html.light [class*="bg-green-6"], html.light [class*="bg-red-6"], html.light [cl
 html.light [class*="from-black"], html.light [class*="from-violet-6"], html.light [class*="from-violet-7"] {
     --color-white: #ffffff;
 }
+/* Rəy kartlarındakı ad hərfləri (MH, CB…) rəngli dairədə — hər iki rejimdə ağ */
+html.light .avatar-badge { --color-white: #ffffff; }
 /* Tünd overlay içindəki açıq panellər (modal) üçün mətn yenidən tünd */
 html.light [class*="bg-zinc-"] { --color-white: #111114; }
 

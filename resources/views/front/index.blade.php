@@ -225,7 +225,7 @@
                         $avatarColors = ['bg-violet-700','bg-indigo-700','bg-blue-700','bg-emerald-700','bg-amber-700','bg-rose-700'];
                         $avatarBg     = $avatarColors[crc32($cName) % count($avatarColors)];
                     @endphp
-                    <div class="w-10 h-10 rounded-full {{ $avatarBg }} flex items-center justify-center shrink-0">
+                    <div class="avatar-badge w-10 h-10 rounded-full {{ $avatarBg }} flex items-center justify-center shrink-0">
                         <span class="text-white text-sm font-bold leading-none">{{ $initials }}</span>
                     </div>
                     <div>
