@@ -73,7 +73,14 @@ class TaskEvidenceService
         if ($file) {
             $row = array_merge($row, $this->storeFile($task, $data['mesaj_id'] ?? null, $file, $data['mesaj_vaxti'] ?? null, $data['fayl_adi'] ?? null));
         }
-        $ev = AiTaskEvidence::create($row);
+        try {
+            $ev = AiTaskEvidence::create($row);
+        } catch (\Throwable $e) {
+            if (!empty($row['fayl_yolu'])) {
+                Storage::disk($row['disk'])->delete($row['fayl_yolu']);   // yazısız fayl qalmasın
+            }
+            throw $e;
+        }
         $this->writeMeta($task);
 
         return $ev;
