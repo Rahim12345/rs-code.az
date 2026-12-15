@@ -165,7 +165,7 @@ class TaskEvidenceService
         ];
 
         $json = json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $dirs = $rows->filter(fn ($e) => $e->fayl_yolu)->map(fn ($e) => dirname($e->fayl_yolu))
+        $dirs = $rows->toBase()->filter(fn ($e) => $e->fayl_yolu)->map(fn ($e) => dirname($e->fayl_yolu))
             ->push(self::folder($task, $rows->first()?->mesaj_vaxti))->unique();
         foreach ($dirs as $dir) {
             Storage::disk(self::disk())->put($dir . '/meta.json', $json);

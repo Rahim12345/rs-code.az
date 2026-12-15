@@ -124,6 +124,12 @@ class AiTaskEvidenceTest extends TestCase
         $this->assertNull($ev->telefon);
         $this->assertSame('Məktub mətni', $ev->metn);
         $this->assertSame('mail:abc', $ev->mesaj_id);
+        $task = AiTask::first();
+        Storage::disk('evidence')->assertExists(\App\Services\TaskEvidenceService::folder($task) . '/meta.json');
+
+        // gözətçidən mətn-only sübut — 201 (meta.json faylsız da yazılır)
+        $this->post("/api/ai/tasks/{$task->id}/evidence", ['kanal' => 'whatsapp', 'mesaj_id' => 'txt1', 'metn' => 'salam'], $this->api())
+            ->assertStatus(201);
     }
 
     public function test_status_patch_does_not_touch_evidence(): void
