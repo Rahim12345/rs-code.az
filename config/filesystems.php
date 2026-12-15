@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DRIVER', 'local'),
 
+    // AI tapşırıq sübutlarının diski: evidence (lokal) | r2
+    'evidence_disk' => env('EVIDENCE_DISK', 'evidence'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -51,6 +54,28 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+        ],
+
+        // AI tapşırıq sübut arxivi (TaskEvidenceService) — public deyil, yalnız admin route ilə ötürülür
+        'evidence' => [
+            'driver' => 'local',
+            'root' => storage_path('app/evidence'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
+        // Cloudflare R2 (S3 uyğun). Aktivləşdirmək: composer require league/flysystem-aws-s3-v3,
+        // .env-də R2_* açarları və EVIDENCE_DISK=r2, sonra: php artisan ai:evidence-sync r2
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'throw' => true,
         ],
 
         'lfm_disk' => [

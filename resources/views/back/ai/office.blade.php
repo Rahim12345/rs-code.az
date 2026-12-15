@@ -991,6 +991,8 @@ async function loadTasks() {
                 <div style="font-weight:700;color:#64748b;font-size:11px;text-transform:uppercase;margin-top:8px">Nə edildi</div>
                 <div style="white-space:pre-line;margin-top:3px">${esc(t.result || '—')}</div>
                 ${t.completed ? `<div style="color:#94a3b8;margin-top:6px">Bitib: ${esc(t.completed)}</div>` : ''}
+                <div style="font-weight:700;color:#64748b;font-size:11px;text-transform:uppercase;margin-top:10px">Sübut${t.evidence ? ' (' + t.evidence + ')' : ''}</div>
+                <div class="t-ev" data-ev="${t.id}" style="margin-top:3px">${t.evidence ? '<span style="color:#94a3b8">Yüklənir…</span>' : '<span style="color:#94a3b8">Sübut yazılmayıb</span>'}</div>
             </div>
         </div>`).join('') : '<div style="text-align:center;color:#94a3b8;padding:40px 0">Tapşırıq tapılmadı</div>';
 }
@@ -1132,11 +1134,31 @@ document.getElementById('t-chips').addEventListener('click', e => {
 });
 let qDeb; document.getElementById('t-q').oninput = e => { clearTimeout(qDeb); qDeb = setTimeout(() => { tf.q = e.target.value; loadTasks(); }, 350); };
 tList.addEventListener('click', e => {
-    if (e.target.closest('select')) return;
+    if (e.target.closest('select') || e.target.closest('a')) return;
     const card = e.target.closest('.t-card'); if (!card) return;
     const more = card.querySelector('.t-more'); const open = more.style.display === 'none';
     more.style.display = open ? 'block' : 'none'; card.classList.toggle('open-card', open);
+    const ev = more.querySelector('.t-ev');
+    if (open && ev && !ev.dataset.loaded && ev.textContent.includes('Yüklənir')) loadEvidence(ev);
 });
+// Sübut arxivi: kanal, göndərən, nömrə/e-poçt, orijinal vaxt, mətn, fayl (yalnız admin route ilə)
+const evSize = n => n == null ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+async function loadEvidence(box) {
+    box.dataset.loaded = '1';
+    try {
+        const rows = await (await fetch(`/admin/ai-tasks/${box.dataset.ev}/evidence`, { headers: { Accept: 'application/json' } })).json();
+        box.innerHTML = rows.length ? rows.map(e => `
+            <div style="border:1px solid #e2e8f0;border-radius:8px;padding:7px 9px;margin-top:6px;background:#f8fafc">
+                <div style="font-size:11.5px;color:#475569"><b>${esc(e.kanal)}</b> · ${esc(e.vaxt || '—')}${e.chat ? ' · ' + (e.is_group ? 'qrup: ' : 'söhbət: ') + esc(e.chat) : ''}</div>
+                <div style="font-size:12px;color:#0f172a;margin-top:2px">${esc(e.gonderen || '—')}${e.telefon ? ' · ' + esc(e.telefon) : ''}${e.email ? ' · ' + esc(e.email) : ''}</div>
+                ${e.metn ? `<div style="white-space:pre-line;margin-top:4px">${esc(e.metn)}</div>` : ''}
+                ${e.transkript ? `<div style="white-space:pre-line;margin-top:4px;color:#334155"><b>Transkript:</b> ${esc(e.transkript)}</div>` : ''}
+                ${e.fayl ? `<div style="margin-top:4px"><a href="${esc(e.fayl.url)}" target="_blank" rel="noopener" style="color:#2563eb;font-weight:600">${esc(e.fayl.ad || 'fayl')}</a> <span style="color:#94a3b8">${esc(e.fayl.mime || '')} · ${evSize(e.fayl.olcu)}</span>
+                    <div style="font-size:10.5px;color:#94a3b8;word-break:break-all">sha256: ${esc(e.fayl.sha256 || '')}</div></div>` : ''}
+                <div style="font-size:10.5px;color:#94a3b8;word-break:break-all;margin-top:2px">id: ${esc(e.mesaj_id || '')}</div>
+            </div>`).join('') : '<span style="color:#94a3b8">Sübut yazılmayıb</span>';
+    } catch (err) { box.dataset.loaded = ''; box.innerHTML = '<span style="color:#ef4444">Sübut yüklənmədi</span>'; }
+}
 tList.addEventListener('change', async e => {
     const id = e.target.dataset.status; if (!id) return;
     e.target.className = 't-badge st-' + e.target.value;

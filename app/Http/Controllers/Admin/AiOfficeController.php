@@ -20,7 +20,7 @@ class AiOfficeController extends Controller
     /** Yan panel (off-canvas) üçün tapşırıqlar siyahısı və statistika */
     public function tasks(\Illuminate\Http\Request $request)
     {
-        $q = AiTask::with('agent:id,name,role,color')->latest('received_at')->latest('id');
+        $q = AiTask::with('agent:id,name,role,color')->withCount('evidence')->latest('received_at')->latest('id');
         foreach (['status' => 'status', 'agent' => 'agent_id'] as $param => $col) {
             if ($v = $request->query($param)) {
                 $q->where($col, $v);
@@ -68,6 +68,7 @@ class AiOfficeController extends Controller
                 'received'  => optional($t->received_at)->format('d.m H:i'),
                 'completed' => optional($t->completed_at)->format('d.m H:i'),
                 'duration'  => $t->completed_at ? AiTask::humanMinutes($t->totalMinutes()) : null,
+                'evidence'  => (int) $t->evidence_count,
                 'waiting'   => !$t->completed_at && $t->received_at ? $t->received_at->diffForHumans(null, true) : null,
             ]),
         ]);

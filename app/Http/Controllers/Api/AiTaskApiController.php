@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\AiTaskController;
 use App\Http\Controllers\Controller;
 use App\Models\AiAgent;
 use App\Models\AiTask;
+use App\Models\AiTaskEvidence;
+use App\Services\TaskEvidenceService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +36,15 @@ class AiTaskApiController extends Controller
         AiTaskController::stampStatus($data, $task->exists ? $task : null);
         $task->fill($data)->save();
 
+        // Sübut: gözətçilər (wa:/ig:) mesajın özünü faylı ilə ayrıca göndərir; qalan mənbələr üçün buradan
+        if ($task->wasRecentlyCreated && !preg_match('/^(wa|ig):/', (string) $task->source_ref)) {
+            try {
+                app(TaskEvidenceService::class)->fromTask($task, $task->channel === 'email' ? 'email' : 'terminal');
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
         return response()->json(['ok' => true, 'id' => $task->id], $task->wasRecentlyCreated ? 201 : 200);
     }
 
@@ -44,6 +55,53 @@ class AiTaskApiController extends Controller
         $task->update($data);
 
         return response()->json(['ok' => true, 'id' => $task->id, 'status' => $task->status]);
+    }
+
+    /**
+     * Sübut arxivi: mənbə mesajı (+ fayl). multipart/form-data, fayl sahəsi "file".
+     * Eyni task + mesaj_id ikinci dəfə gəlsə təkrar yazılmır (200).
+     */
+    public function evidence(Request $request, AiTask $task, TaskEvidenceService $svc)
+    {
+        $data = $request->validate([
+            'kanal'       => ['required', Rule::in(array_keys(AiTaskEvidence::KANALLAR))],
+            'hesab'       => ['nullable', 'string', 'max:60'],
+            'gonderen'    => ['nullable', 'string', 'max:190'],
+            'telefon'     => ['nullable', 'string', 'max:40'],
+            'email'       => ['nullable', 'string', 'max:190'],
+            'chat'        => ['nullable', 'string', 'max:190'],
+            'is_group'    => ['nullable', 'boolean'],
+            'chat_id'     => ['nullable', 'string', 'max:190'],
+            'mesaj_id'    => ['nullable', 'string', 'max:190'],
+            'mesaj_tipi'  => ['nullable', 'string', 'max:30'],
+            'mesaj_vaxti' => ['nullable', 'date'],
+            'metn'        => ['nullable', 'string'],
+            'transkript'  => ['nullable', 'string'],
+            'meta'        => ['nullable', 'array'],
+            'file'        => ['nullable', 'file', 'max:262144'],   // 256 MB
+        ]);
+        unset($data['file']);
+        if (!empty($data['mesaj_vaxti'])) {
+            $data['mesaj_vaxti'] = \Illuminate\Support\Carbon::parse($data['mesaj_vaxti'])->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
+        }
+        $data['is_group'] = (bool) ($data['is_group'] ?? false);
+
+        $ev = $svc->record($task, $data, $request->file('file'));
+
+        return response()->json([
+            'ok' => true, 'id' => $ev->id, 'path' => $ev->fayl_yolu, 'sha256' => $ev->sha256,
+        ], $ev->wasRecentlyCreated ? 201 : 200);
+    }
+
+    /** Sonradan transkript əlavə et (səsli mesaj) */
+    public function evidenceTranscript(Request $request, AiTaskEvidence $evidence, TaskEvidenceService $svc)
+    {
+        $data = $request->validate(['transkript' => ['required', 'string']]);
+        $evidence->update($data);
+        if ($evidence->task) {
+            $svc->writeMeta($evidence->task);
+        }
+        return response()->json(['ok' => true, 'id' => $evidence->id]);
     }
 
     public function open()

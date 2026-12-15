@@ -92,6 +92,8 @@ Route::prefix('admin')->middleware('isLogout')->group(function () {
     Route::post('/ai-tasks',             'App\Http\Controllers\Admin\AiTaskController@store');
     Route::post('/ai-tasks/{task}',      'App\Http\Controllers\Admin\AiTaskController@update');
     Route::post('/ai-tasks/{task}/delete','App\Http\Controllers\Admin\AiTaskController@destroy');
+    Route::get('/ai-tasks/{task}/evidence', 'App\Http\Controllers\Admin\AiTaskController@evidence')->whereNumber('task');
+    Route::get('/ai-evidence/{evidence}/file', 'App\Http\Controllers\Admin\AiTaskController@evidenceFile')->whereNumber('evidence');
     Route::get('/ai-office',             'App\Http\Controllers\Admin\AiOfficeController@index');
     Route::get('/ai-office/state',       'App\Http\Controllers\Admin\AiOfficeController@state');
     Route::get('/ai-office/tasks',       'App\Http\Controllers\Admin\AiOfficeController@tasks');

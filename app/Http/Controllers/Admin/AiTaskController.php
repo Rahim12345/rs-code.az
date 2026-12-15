@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AiAgent;
 use App\Models\AiTask;
+use App\Models\AiTaskEvidence;
+use App\Services\TaskEvidenceService;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -67,7 +70,12 @@ class AiTaskController extends Controller
         $data = $this->validated($request);
         $data['received_at'] = $data['received_at'] ?? now();
         $this->stampStatus($data, null);
-        AiTask::create($data);
+        $task = AiTask::create($data);
+        try {
+            app(TaskEvidenceService::class)->fromTask($task, 'panel');
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return back()->with('success', 'Tapşırıq əlavə edildi');
     }
@@ -82,6 +90,51 @@ class AiTaskController extends Controller
             return response()->json(['ok' => true]);
         }
         return back()->with('success', 'Yeniləndi');
+    }
+
+    /** Sübut bölməsi (panel) — yalnız admin */
+    public function evidence(AiTask $task)
+    {
+        return response()->json(AiTaskEvidence::where('task_id', $task->id)->orderBy('mesaj_vaxti')->orderBy('id')->get()
+            ->map(fn (AiTaskEvidence $e) => [
+                'id'       => $e->id,
+                'kanal'    => $e->kanalLabel(),
+                'gonderen' => $e->gonderen,
+                'telefon'  => $e->telefon,
+                'email'    => $e->email,
+                'chat'     => $e->chat,
+                'is_group' => $e->is_group,
+                'mesaj_id' => $e->mesaj_id,
+                'tip'      => $e->mesaj_tipi,
+                'vaxt'     => optional($e->mesaj_vaxti)->format('d.m.Y H:i:s'),
+                'metn'     => $e->metn,
+                'transkript' => $e->transkript,
+                'fayl'     => $e->fayl_yolu ? [
+                    'url'    => url('/admin/ai-evidence/' . $e->id . '/file'),
+                    'ad'     => $e->fayl_adi,
+                    'mime'   => $e->mime,
+                    'olcu'   => $e->olcu,
+                    'sha256' => $e->sha256,
+                    'yol'    => $e->fayl_yolu,
+                ] : null,
+            ]));
+    }
+
+    /** Sübut faylı — admin sessiyası ilə; R2-də 5 dəqiqəlik imzalı URL, lokalda birbaşa ötürmə */
+    public function evidenceFile(AiTaskEvidence $evidence)
+    {
+        abort_unless($evidence->fayl_yolu && $evidence->disk, 404);
+        $disk = Storage::disk($evidence->disk);
+        abort_unless($disk->exists($evidence->fayl_yolu), 404);
+
+        if (config("filesystems.disks.{$evidence->disk}.driver") === 's3') {
+            return redirect()->away($disk->temporaryUrl($evidence->fayl_yolu, now()->addMinutes(5)));
+        }
+
+        return $disk->response($evidence->fayl_yolu, $evidence->fayl_adi ?: basename($evidence->fayl_yolu), [
+            'X-Robots-Tag'  => 'noindex, nofollow',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function destroy(AiTask $task)

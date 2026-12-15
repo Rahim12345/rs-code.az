@@ -40,6 +40,11 @@ class AiTask extends Model
         'terminal' => 'Terminal',
     ];
 
+    public function evidence(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(AiTaskEvidence::class, 'task_id');
+    }
+
     public function agent(): BelongsTo
     {
         return $this->belongsTo(AiAgent::class, 'agent_id');
