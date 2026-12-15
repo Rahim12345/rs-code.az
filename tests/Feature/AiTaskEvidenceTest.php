@@ -95,6 +95,21 @@ class AiTaskEvidenceTest extends TestCase
         $this->assertSame('Salam, cədvəli dəyiş', $ev->fresh()->transkript);
     }
 
+    public function test_payload_json_field_is_used_for_utf8_values(): void
+    {
+        $task = $this->waTask();
+        $this->post("/api/ai/tasks/{$task->id}/evidence", [
+            'payload' => json_encode(['kanal' => 'whatsapp', 'gonderen' => 'Şəhla Ağayeva', 'mesaj_id' => 'p1',
+                'fayl_adi' => 'Məktub.pdf', 'meta' => ['kind' => 'support']], JSON_UNESCAPED_UNICODE),
+            'file' => UploadedFile::fake()->createWithContent('x.pdf', 'PDF'),
+        ], $this->api())->assertStatus(201);
+        $ev = AiTaskEvidence::first();
+        $this->assertSame('Şəhla Ağayeva', $ev->gonderen);
+        $this->assertSame('Məktub.pdf', $ev->fayl_adi);
+        $this->assertSame(['kind' => 'support'], $ev->meta);
+        $this->assertStringEndsWith('_p1_mektub.pdf', $ev->fayl_yolu);
+    }
+
     public function test_terminal_and_email_tasks_get_auto_evidence(): void
     {
         $this->postJson('/api/ai/tasks', [

@@ -63,6 +63,13 @@ class AiTaskApiController extends Controller
      */
     public function evidence(Request $request, AiTask $task, TaskEvidenceService $svc)
     {
+        // Windows curl arqumentləri ANSI-yə çevirir — gözətçilər sahələri UTF-8 JSON kimi "payload" ilə göndərir
+        if (is_string($request->input('payload'))) {
+            $p = json_decode($request->input('payload'), true);
+            if (is_array($p)) {
+                $request->merge($p);
+            }
+        }
         $data = $request->validate([
             'kanal'       => ['required', Rule::in(array_keys(AiTaskEvidence::KANALLAR))],
             'hesab'       => ['nullable', 'string', 'max:60'],
@@ -78,6 +85,7 @@ class AiTaskApiController extends Controller
             'metn'        => ['nullable', 'string'],
             'transkript'  => ['nullable', 'string'],
             'meta'        => ['nullable', 'array'],
+            'fayl_adi'    => ['nullable', 'string', 'max:255'],
             'file'        => ['nullable', 'file', 'max:262144'],   // 256 MB
         ]);
         unset($data['file']);

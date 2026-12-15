@@ -71,7 +71,7 @@ class TaskEvidenceService
 
         $row = array_merge($data, ['task_id' => $task->id]);
         if ($file) {
-            $row = array_merge($row, $this->storeFile($task, $data['mesaj_id'] ?? null, $file, $data['mesaj_vaxti'] ?? null));
+            $row = array_merge($row, $this->storeFile($task, $data['mesaj_id'] ?? null, $file, $data['mesaj_vaxti'] ?? null, $data['fayl_adi'] ?? null));
         }
         $ev = AiTaskEvidence::create($row);
         $this->writeMeta($task);
@@ -98,9 +98,9 @@ class TaskEvidenceService
         ]);
     }
 
-    private function storeFile(AiTask $task, ?string $mesajId, UploadedFile $file, $at = null): array
+    private function storeFile(AiTask $task, ?string $mesajId, UploadedFile $file, $at = null, ?string $origName = null): array
     {
-        $orig = $file->getClientOriginalName() ?: ('fayl.' . ($file->extension() ?: 'bin'));
+        $orig = $origName ?: ($file->getClientOriginalName() ?: ('fayl.' . ($file->extension() ?: 'bin')));
         $ext  = strtolower(pathinfo($orig, PATHINFO_EXTENSION) ?: ($file->extension() ?: 'bin'));
         $base = Str::slug(pathinfo($orig, PATHINFO_FILENAME)) ?: 'fayl';
         $tag  = $mesajId ? substr(preg_replace('/[^A-Za-z0-9]/', '', $mesajId), -12) : Str::random(8);
