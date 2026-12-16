@@ -6,8 +6,10 @@
 @if(!empty($url['lastmod']))
         <lastmod>{{ $url['lastmod'] }}</lastmod>
 @endif
+@if($url['changefreq'])
         <changefreq>{{ $url['changefreq'] }}</changefreq>
         <priority>{{ number_format($url['priority'], 1) }}</priority>
+@endif
     </url>
 @endforeach
 </urlset>

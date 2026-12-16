@@ -20,74 +20,7 @@
 
         @include('front.partials.service-extras', ['key' => 'seo', 'only' => 'short'])
 
-        {{-- What is SEO --}}
-        <div class="bg-zinc-900/50 border border-zinc-800/60 rounded-2xl p-8">
-            <h2 class="text-xl font-bold text-white mb-3" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('seo.seo1') }}</h2>
-            <p class="text-zinc-400 leading-relaxed text-sm">{{ __('seo.seo2') }}</p>
-        </div>
-
-        {{-- Why important --}}
-        <div class="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-8">
-            <h2 class="text-xl font-bold text-white mb-3" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('seo.seo3') }}</h2>
-            <p class="text-zinc-400 leading-relaxed text-sm">{{ __('seo.seo4') }}</p>
-        </div>
-
-        {{-- How is SEO done --}}
-        <div>
-            <h2 class="text-2xl font-bold text-white mb-5" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('seo.seo5') }}</h2>
-            <div class="bg-zinc-900/50 border border-zinc-800/60 rounded-2xl p-8">
-                <ul class="space-y-3">
-                    @foreach([
-                        __('seo.seo6'), __('seo.seo7'), __('seo.seo8'), __('seo.seo9'), __('seo.seo10'),
-                        __('seo.seo11'), __('seo.seo12'), __('seo.seo13'), __('seo.seo14'), __('seo.seo15'),
-                        __('seo.seo16'), __('seo.seo17'), __('seo.seo18'), __('seo.seo19'), __('seo.seo20'),
-                        __('seo.seo21'), __('seo.seo22'),
-                    ] as $item)
-                    <li class="flex items-start gap-3 text-zinc-300 text-sm leading-relaxed">
-                        <span class="w-5 h-5 rounded-full bg-violet-600/20 flex items-center justify-center shrink-0 mt-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
-                        </span>
-                        {{ $item }}
-                    </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-
-        {{-- How to get more visitors --}}
-        <div>
-            <h2 class="text-2xl font-bold text-white mb-6" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('seo.seo23') }}</h2>
-            <div class="space-y-4">
-                @foreach([
-                    [__('seo.seo24'), __('seo.seo25')],
-                    [__('seo.seo26'), __('seo.seo27')],
-                    [__('seo.seo28'), __('seo.seo29')],
-                    [__('seo.seo30'), __('seo.seo31')],
-                    [__('seo.seo32'), __('seo.seo33')],
-                    [__('seo.seo34'), __('seo.seo35')],
-                ] as [$title, $desc])
-                <div class="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-6 hover:border-violet-500/30 transition-all">
-                    <h3 class="font-semibold text-violet-300 mb-2 text-base">{{ $title }}</h3>
-                    <p class="text-zinc-400 text-sm leading-relaxed">{{ $desc }}</p>
-                </div>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- Criteria --}}
-        <div class="bg-zinc-900/50 border border-zinc-800/60 rounded-2xl p-8">
-            <h2 class="text-xl font-bold text-white mb-5" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('seo.seo36') }}</h2>
-            <ul class="space-y-3">
-                @foreach([__('seo.seo37'), __('seo.seo38'), __('seo.seo39'), __('seo.seo40')] as $item)
-                <li class="flex items-start gap-3 text-zinc-300 text-sm leading-relaxed">
-                    <span class="w-5 h-5 rounded-full bg-violet-600/20 flex items-center justify-center shrink-0 mt-0.5">
-                        <span class="w-1.5 h-1.5 rounded-full bg-violet-400"></span>
-                    </span>
-                    {{ $item }}
-                </li>
-                @endforeach
-            </ul>
-        </div>
+        @include('front.partials.service-sections', ['key' => 'seo'])
 
         @include('front.partials.service-extras', ['key' => 'seo', 'only' => 'rest'])
 
@@ -104,6 +37,6 @@
     </div>
 </section>
 
-@include('front.partials.related-posts', ['slugs' => ['seo-xidmeti-azerbaycan-2027', 'mobil-uygun-sayt-niye-vacibdir-2026', 'veb-sayt-qiymeti-azerbaycan-2027']])
+@include('front.partials.related-posts', ['slugs' => ['google-business-profile-nece-yaradilir-2026', 'sayt-sureti-core-web-vitals-2026', 'chatgpt-gemini-google-ai-cavablarinda-gorunmek-2027']])
 
 @endsection

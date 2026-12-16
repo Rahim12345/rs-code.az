@@ -78,3 +78,18 @@
     </div>
 </div>
 @endif
+
+{{-- Kim hazırlayır: yalnız proqramçı işi olan xidmətlərdə (x_by = true); mətn author.php-dəndir --}}
+@if($showRest && __($key . '.x_by') === true)
+<div class="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-6 flex items-start gap-4">
+    <img src="/files/teams/rahim-suleymanov.jpg" alt="{{ __('author.name') }}" width="56" height="56" loading="lazy" class="w-14 h-14 rounded-full object-cover shrink-0">
+    <div>
+        <p class="text-white font-semibold text-sm">{{ __('author.name') }} <span class="text-zinc-500 font-normal">— {{ __('author.role') }}</span></p>
+        <p class="text-zinc-400 text-sm leading-relaxed mt-2">{{ __('author.bio') }}</p>
+        <p class="mt-3 text-sm flex flex-wrap gap-4">
+            <a href="{{ __('author.about_url') }}#rahim-suleymanov" class="text-violet-400 hover:text-violet-300">{{ __('author.about_link') }}</a>
+            <a href="{{ __('author.works_url') }}" class="text-violet-400 hover:text-violet-300">{{ __('author.works_link') }}</a>
+        </p>
+    </div>
+</div>
+@endif

@@ -1,7 +1,7 @@
 @extends('front.layouts.master')
 @section('title', __('meta.logo.title'))
 @section('description', __('meta.logo.desc'))
-@include('front.partials.page-schema', ['key' => 'logo', 'service' => true])
+@include('front.partials.page-schema', ['key' => 'logo', 'service' => true, 'faq' => 'logo.x_faq'])
 @section('content')
 
 {{-- Hero --}}
@@ -16,24 +16,13 @@
 
 {{-- Content --}}
 <section class="py-12 pb-28">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-        <p class="text-zinc-400 leading-relaxed text-sm">{{ __('logo.logo1') }}</p>
+        @include('front.partials.service-extras', ['key' => 'logo', 'only' => 'short'])
 
-        <div class="space-y-4">
-            @foreach([
-                [__('logo.logo2'), __('logo.logo3')],
-                [__('logo.logo4'), __('logo.logo5')],
-                [__('logo.logo6'), __('logo.logo7')],
-                [__('logo.logo8'), __('logo.logo9')],
-                [__('logo.logo10'), __('logo.logo11')],
-            ] as [$title, $desc])
-            <div class="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-6 hover:border-violet-500/30 transition-all">
-                <h2 class="font-semibold text-violet-300 mb-2 text-base">{{ $title }}</h2>
-                <p class="text-zinc-400 text-sm leading-relaxed">{{ $desc }}</p>
-            </div>
-            @endforeach
-        </div>
+        @include('front.partials.service-sections', ['key' => 'logo'])
+
+        @include('front.partials.service-extras', ['key' => 'logo', 'only' => 'rest'])
 
         {{-- CTA --}}
         <div class="bg-gradient-to-br from-violet-900/30 to-violet-800/10 border border-violet-500/20 rounded-2xl p-8 text-center">
@@ -48,6 +37,6 @@
     </div>
 </section>
 
-@include('front.partials.related-posts', ['slugs' => ['veb-sayt-qiymeti-azerbaycan-2027', 'sayt-sifarisinden-evvel-15-sual-2027', 'seo-xidmeti-azerbaycan-2027']])
+@include('front.partials.related-posts', ['slugs' => ['loqo-dizayni-qiymeti-2026', 'korporativ-uslub-brendbuk-2027', 'cap-dizayni-reklam-banneri-qiymeti-2027']])
 
 @endsection

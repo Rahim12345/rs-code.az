@@ -16,7 +16,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="google-site-verification" content="VUYowyHre6ewr9gpY1xcdfhkeZS4_JMKO52DzOTko1w">
-    <meta name="robots" content="@yield('robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
+    @php
+        $pathNoindex = in_array(strtok(request()->getRequestUri(), '?'), config('seo.noindex_paths', []), true);
+    @endphp
+    <meta name="robots" content="@yield('robots', $pathNoindex ? 'noindex, follow' : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
     @php
         $siteBase  = 'https://rs-code.az';
         $curPath   = strtok(request()->getRequestUri(), '?');
@@ -84,6 +87,8 @@
         ];
         $lookupPath   = rtrim($curPath, '/') ?: '/';
         $hreflangAlts = $hreflangMap[$lookupPath] ?? null;
+        // noindex dil versiyası hreflang qrupuna daxil edilmir; header dil keçidi üçün tam xəritə qalır
+        $hreflangShow = $pathNoindex ? [] : array_filter($hreflangAlts ?? [], fn ($p) => !in_array($p, config('seo.noindex_paths', []), true));
     @endphp
     <title>@yield('title', 'RS Code')</title>
     <meta name="description"         content="@yield('description', 'RS Code — Bakıda proqram yazılması, veb sayt, mobil tətbiq, CRM/ERP, loqo dizaynı, SMM və SEO xidmətləri. Biznesinizi rəqəmsal dünyaya daşıyırıq.')">
@@ -92,10 +97,10 @@
     <link rel="canonical"            href="@yield('canonical', $siteBase . $curPath)">
     @hasSection('hreflang')
         @yield('hreflang')
-    @elseif($hreflangAlts)
-    <link rel="alternate" hreflang="az"        href="{{ $siteBase . $hreflangAlts['az'] }}">
-    <link rel="alternate" hreflang="en"        href="{{ $siteBase . $hreflangAlts['en'] }}">
-    <link rel="alternate" hreflang="ru"        href="{{ $siteBase . $hreflangAlts['ru'] }}">
+    @elseif(count($hreflangShow) > 1)
+    @foreach($hreflangShow as $hl => $hp)
+    <link rel="alternate" hreflang="{{ $hl }}"        href="{{ $siteBase . $hp }}">
+    @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ $siteBase . $hreflangAlts['az'] }}">
     @endif
     <meta property="og:type"         content="@yield('og_type', 'website')">

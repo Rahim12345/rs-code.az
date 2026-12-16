@@ -1,7 +1,7 @@
 @extends('front.layouts.master')
 @section('title', __('meta.support.title'))
 @section('description', __('meta.support.desc'))
-@include('front.partials.page-schema', ['key' => 'support', 'service' => true])
+@include('front.partials.page-schema', ['key' => 'support', 'service' => true, 'faq' => 'texniki.x_faq'])
 @section('content')
 
 {{-- Hero --}}
@@ -17,6 +17,8 @@
 {{-- Content --}}
 <section class="py-12 pb-28">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+        @include('front.partials.service-extras', ['key' => 'texniki', 'only' => 'short'])
 
         {{-- Common problems --}}
         <div class="bg-zinc-900/50 border border-zinc-800/60 rounded-2xl p-8">
@@ -57,6 +59,10 @@
             </div>
         </div>
 
+        @include('front.partials.service-sections', ['key' => 'texniki'])
+
+        @include('front.partials.service-extras', ['key' => 'texniki', 'only' => 'rest'])
+
         {{-- CTA --}}
         <div class="bg-gradient-to-br from-violet-900/30 to-violet-800/10 border border-violet-500/20 rounded-2xl p-8 text-center">
             <h3 class="text-xl font-bold text-white mb-3" style="font-family:'Bricolage Grotesque',sans-serif">{{ __('index.cta_h1_line1') }}</h3>
@@ -70,6 +76,6 @@
     </div>
 </section>
 
-@include('front.partials.related-posts', ['slugs' => ['sayta-texniki-destek-xidmeti-2027', 'sayt-sifarisinden-evvel-15-sual-2027', 'veb-sayt-qiymeti-azerbaycan-2027']])
+@include('front.partials.related-posts', ['slugs' => ['sayt-tehlukesizliyi-yoxlama-siyahisi-2026', 'sayti-yenileme-vaxti-7-elamet-2026', 'sayt-sureti-core-web-vitals-2026']])
 
 @endsection

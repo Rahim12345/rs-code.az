@@ -166,6 +166,8 @@ Route::prefix('admin')->middleware('isLogin')->group(static function () {
 
 Route::post('/track-click', 'App\Http\Controllers\Front\LinkClickController@track')->name('track.click');
 Route::get('/sitemap.xml', 'App\Http\Controllers\Front\SitemapController@index');
+// Müvəqqəti (config/seo.php → cleanup_until): noindex/301 olunmuş URL-lər Google tərəfindən tez yenidən taransın
+Route::get('/sitemap-cleanup.xml', 'App\Http\Controllers\Front\SitemapController@cleanup');
 Route::get('/robots.txt',  'App\Http\Controllers\Front\RobotsController@index');
 Route::get('/offline',     fn() => view('front.offline'));
 
@@ -230,9 +232,9 @@ Route::middleware('locale')->group(static function () {
     Route::permanentRedirect('/blog-details/lms-system-cost-azerbaijan-2026', '/blog-details/lms-price-azerbaijan-2027');
     Route::permanentRedirect('/blog-details/stoimost-lms-sistemy-azerbajdzan-2026', '/blog-details/stoimost-lms-sistemy-azerbaydzhan-2027');
     // #19 SEO xidməti 2026 → 2027 (eyni DB sətri, yeni slug) — 301
-    Route::permanentRedirect('/blog-details/seo-xidmeti-azerbaycan-2026', '/blog-details/seo-xidmeti-azerbaycan-2027');
-    Route::permanentRedirect('/blog-details/why-you-need-seo-services-2026', '/blog-details/seo-services-azerbaijan-2027');
-    Route::permanentRedirect('/blog-details/zachem-nuzhny-seo-uslugi-2026', '/blog-details/seo-uslugi-azerbajdzhan-2027');
+    Route::permanentRedirect('/blog-details/seo-xidmeti-azerbaycan-2026', '/seo-xidmeti');
+    Route::permanentRedirect('/blog-details/why-you-need-seo-services-2026', '/seo-services');
+    Route::permanentRedirect('/blog-details/zachem-nuzhny-seo-uslugi-2026', '/seo-uslugi');
     // #24 POS sistemi qiyməti 2026 → 2027 (eyni DB sətri, yeni slug) — 301
     Route::permanentRedirect('/blog-details/pos-sistemi-qiymeti-azerbaycanda-2026', '/blog-details/pos-sistemi-qiymeti-azerbaycan-2027');
     Route::permanentRedirect('/blog-details/pos-system-price-azerbaijan-2026', '/blog-details/pos-system-price-azerbaijan-2027');
@@ -305,6 +307,19 @@ Route::middleware('locale')->group(static function () {
     Route::permanentRedirect('/blog-details/magaza-proqrami-anbar-pos-azerbaycanda-2026', '/blog-details/pos-sistemi-qiymeti-azerbaycan-2027');
     Route::permanentRedirect('/blog-details/store-software-warehouse-pos-azerbaijan-2026', '/blog-details/pos-system-price-azerbaijan-2027');
     Route::permanentRedirect('/blog-details/programma-magazin-sklad-pos-azerbajdzan-2026', '/blog-details/stoimost-pos-sistemy-azerbaydzhan-2027');
+    // 2026-12-17 SEO bərpası: eyni niyyətli bloqlar xidmət səhifələrinə birləşdirildi (praktik bölmələr x_sections-a köçürülüb)
+    // #19 SEO xidməti qiyməti → xidmət səhifəsi
+    Route::permanentRedirect('/blog-details/seo-xidmeti-azerbaycan-2027', '/seo-xidmeti');
+    Route::permanentRedirect('/blog-details/seo-services-azerbaijan-2027', '/seo-services');
+    Route::permanentRedirect('/blog-details/seo-uslugi-azerbajdzhan-2027', '/seo-uslugi');
+    // #31 Gəncədə veb sayt (şəhər səhifəsi) → əsas xidmət
+    Route::permanentRedirect('/blog-details/gencede-veb-sayt-hazirlanmasi-2026', '/veb-saytlarin-hazirlanmasi');
+    Route::permanentRedirect('/blog-details/website-development-in-ganja-2026', '/website-development');
+    Route::permanentRedirect('/blog-details/razrabotka-sajtov-v-gyandzhe-2026', '/razrabotka-sajtov');
+    // #93 sayta texniki dəstək → xidmət səhifəsi
+    Route::permanentRedirect('/blog-details/sayta-texniki-destek-xidmeti-2027', '/texniki-destek');
+    Route::permanentRedirect('/blog-details/website-maintenance-support-azerbaijan-2027', '/technical-support');
+    Route::permanentRedirect('/blog-details/tekhpodderzhka-sajta-azerbajdzhan-2027', '/tekhnicheskaya-podderzhka');
     Route::get('/blog-details/{slug}', "App\Http\Controllers\Front\BlogDetailsController@index");
     Route::get('/project-details/{slug}', "App\Http\Controllers\Front\ProjectDetailsController@index");
 

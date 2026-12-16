@@ -2,22 +2,57 @@
 
 return [
     'googleTitle' => 'Google Reklamları',
-    'google1' => 'Daimi inkişafda olan internet bir çox ümumi fəaliyyəti dəyişib. Bu fəaliyyətlərdən biri də reklam sektorunun internetə yayılmasıdır. İnternet reklamlarının populyarlığı əhəmiyyətli dərəcədə artdıqca Google reklamları günümüzdə ən çox istifadə edilən reklam modellərindən biri halına gəlib. Google reklamlarının məşhur olması səbəbi internet istifadəçilərinin 89% -ni Google-un axtarış sistemindən istifadə etməsidir. Google reklamlarının iki növü vardır. Bunlar Google AdWords və Google Adsensedir.',
-    'google2' => 'Google Adwords Reklamları',
-    'google3' => 'Google bu gün ən məşhur saytlardan biridir.Buna görə bir çox şirkət Google AdWords reklamlarından istifadə edərək reklam verir. Reklamverənlər AdWords xidmətindən istifadə edərək veb saytlarını açar sözlərə uyğun olaraq axtarış nəticələrində ön sırada saxlayırlar. Bundan əlavə, müəyyən açar sözlər nəticəsində görünən reklamlar səhifənin sağında və altında da görünə bilər. Reklamların bu şəkildə görünməsi üçün reklamveren başlıq, mətn, URL kimi plan və büdcəni qeyd etməlidir. Yaradılmış reklamlar istənilən ölkədə və istənilən regionda göstərilə bilər. Hədəf kütlə, yaş aralığı,cins kimi faktorlarıda seçilə bilir.',
-    'google4' => 'Adwordsdə açar söz təyin etmək',
-    'google5' => 'Google üzərindən reklam verməyə qərar verildiyi halda bir çox məsuliyyət gözə almış deməkdir. Bunlardan biri də açar sözlərin müəyyən edilməsidir.',
-    'google6' => 'Reklam Haqqında Araşdırma: Veb saytında saxlanılacaq olan reklamlar haqqında araşdırma aparılmalıdır. Beləliklə, internet istifadəçilərinin reklam tapmaq üçün hansı açar sözləri istifadə etdiyini öyrənə bilər.',
-    'google7' => 'Sadə və qısa açar söz seçimi:  Açar söz seçimində qısa və sadə sözlər seçilməlidir.',
-    'google8' => 'Adwords reklam açarlarını araşdırın: Sistemdə mövcud olan faktlar araşdırılarkən ən çox axtarılan sözlər və ən çox diqqət çəkən açar sözlər seçilir.',
-    'google9' => 'Etibarlı və Keyfiyyətli Sayt Quruluşu:',
-    'google10' => 'Veb saytlarının Google reklamları sayəsində sıralama yer ala bilməsi üçün etibarlı bir sahə yaratmağınız lazımdır. Google qaydalarında təhlükəsizlik və keyfiyyət ön plandadır.',
-    'google11' => 'Klik və Gündəlik Ziyarətçi Sayı:',
-    'google12' => 'Google reklamları dərc olunandan sonra  klik sayının artması gündəlik ziyarətçi sayında da artımlar meydana gəlir. Bu da veb saytının Google sıralamasında üst sıralara gəlməsini təmin edir.',
-    'google13' => 'Google AdSense Reklamları',
-    'google14' => 'Google reklamlarının bir digəri də Adsense reklamıdır. Google Adsense reklamları veb sayta malik olan şəxslərin yaydıqları məzmun üzərindən pul qazanmalarını təmin edən bir xidmətdir. Adsense saytdakı məzmun və saytı ziyarət edən istifadəçilərə görə; Mətn reklamlarını və görüntülü reklam çarxları saytla eyniləşdirir. Bu reklamlar məhsullarını tanıtmaq istəyən insanlar tərəfindən yaradılır. Reklam verən fərdlər hər reklam üçün fərqli pul ödəyəcəklər qazanacaqları pul də dəyişəcəkdir. Adsense reklamları 3 mərhələdə işləyir. Bunlar;',
-    'google15' => 'Reklam Sahələrini İstifadə Edilə bilər Hala Gətirin: Sayta yerləşdirilən reklam kodu sayəsində reklamların hansı sahədə gətirəcəyini sayt sahibləri qərar verir.',
-    'google16' => 'Ən Yüksək Ödəməyi Edən Reklamlar Saytda Gətirir: Reklam verəcək adamlar saytdakı reklam sahələri üçün gerçək zamanlı bir açıq artırma ilə təklif verir. Ən yüksək qiymətli reklam veb saytda göstərilir.',
-    'google17' => 'Ödəniş Alınır: Veb saytında verilən reklamların ödəmələrini sayt sahibləri alacaq. Yarana biləcək hər hansı bir problemdə reklamveren və şəbəkələr arasında əməliyyatları Google edir.',
 
+    // 2026-12-17 SEO: mövcud bloq yazısından köçürülən praktik bölmələr (partial: service-sections)
+    'x_short' => '<strong>Qısa cavab:</strong> Google Ads axtarış nəticələrində, YouTube-da və digər saytlarda ödənişli reklamdır; axtarış reklamında klikə görə ödəyirsiniz. Kiçik biznes üçün reklam büdcəsi təxminən <strong>ayda 300–1 500 AZN</strong>-dir və birbaşa Google-a ödənilir, kampaniyanın qurulması və idarəsi isə ayrıca haqdır. Ödənişli reklam saytın təbii (SEO) mövqeyini qaldırmır: bunlar iki ayrı işdir.',
+    'x_sections' => [
+        [
+            'type' => 'table',
+            'title' => 'Kampaniya Növləri: Hansı Sizə Lazımdır?',
+            'head' => ['Növ', 'Harada görünür', 'Kim üçün uyğundur'],
+            'rows' => [
+                ['Axtarış (Search)', 'Google axtarış nəticələrində', 'Xidmət və satış: ən yüksək niyyətli müştərilər'],
+                ['Performance Max', 'Axtarış, YouTube, Gmail, xəritə, saytlar', 'Onlayn mağaza, çoxlu konversiya datası olan hesablar'],
+                ['Display', 'Xəbər saytları və digər saytlarda banner', 'Brend tanınması, remarketinq'],
+                ['Video (YouTube)', 'YouTube videolarından əvvəl və arasında', 'Tanınma, məhsul təqdimatı'],
+            ],
+        ],
+        [
+            'type' => 'table',
+            'title' => 'Google Ads Neçəyə Başa Gəlir?',
+            'head' => ['Xərc', 'Təxmini (AZN)', 'Kimə ödənilir'],
+            'rows' => [
+                ['Reklam büdcəsi (kiçik biznes)', 'ayda 300 – 1 500', 'Birbaşa Google-a'],
+                ['Kampaniyanın qurulması', 'birdəfəlik 150 – 500', 'Mütəxəssis və ya agentliyə'],
+                ['Aylıq idarəetmə', 'ayda 150 – 600 və ya büdcənin 10–20%-i', 'Mütəxəssis və ya agentliyə'],
+            ],
+            'note' => 'Təxmini bazar aralıqlarıdır. Ətraflı: <a href="/blog-details/google-ads-azerbaycan-2027" class="text-violet-300 underline">Google Ads qiyməti və büdcəsi</a>.',
+        ],
+        [
+            'type' => 'ol',
+            'title' => 'Kampaniyada nəyi yoxlayırıq',
+            'items' => [
+                '<strong>Konversiya izləmə qurulub:</strong> zəng, WhatsApp kliki, forma göndərmə Google Ads-də ölçülür. Bunsuz hansı açar sözün işlədiyini bilmək mümkün deyil.',
+                '<strong>Mənfi açar sözlər əlavə olunub:</strong> "pulsuz", "vakansiya", "kurs", "yükle" kimi sizə müştəri gətirməyən axtarışlar istisna edilib.',
+                '<strong>Uyğunluq növləri düşünülüb:</strong> geniş uyğunluq (broad match) zəif hesabda büdcəni əlaqəsiz axtarışlara xərcləyə bilər; başlanğıcda ifadə və dəqiq uyğunluq daha nəzarətlidir.',
+                '<strong>Coğrafiya düzgündür:</strong> yalnız xidmət göstərdiyiniz şəhər və rayonlar seçilib.',
+                '<strong>Reklam cədvəli:</strong> zənglərə cavab verə bilmədiyiniz saatlarda reklam dayandırılıb və ya azaldılıb.',
+                '<strong>Dil və mətn:</strong> reklam Azərbaycan və rus dilində ayrıca qurulub, mətn axtarışa uyğundur.',
+                '<strong>Reklam əlavələri (assets):</strong> zəng düyməsi, ünvan, əlavə linklər, qısa üstünlüklər.',
+                '<strong>Açılış səhifəsi:</strong> reklamdakı təklif səhifədə dərhal görünür, telefonda rahat açılır və müraciət düyməsi var.',
+                '<strong>Axtarış sorğuları hesabatı:</strong> həftədə bir dəfə real axtarışlara baxılır və lazımsızları mənfi siyahıya əlavə olunur.',
+                '<strong>Hesab sizin adınızdadır:</strong> Google Ads hesabının sahibi biznesdir, agentliyə yalnız giriş verilir.',
+            ],
+        ],
+    ],
+    'x_faq_title' => 'Tez-tez verilən suallar',
+    'x_faq' => [
+        [
+            'Azərbaycanda Google Ads üçün ayda nə qədər büdcə lazımdır?',
+            'Kiçik biznes üçün təxminən ayda 300–1 500 AZN reklam büdcəsi ilə başlamaq olar. Dəqiq məbləğ sahədəki klik qiymətindən və rəqabətdən asılıdır. İdarəetmə xidməti ayrıca ödənilir.',
+        ],
+        ['Google gündəlik büdcədən çox xərcləyə bilərmi?', 'Bəli, bir gündə orta gündəlik büdcənin 2 qatına qədər. Amma Google-un qaydasına görə ay ərzində ümumi xərc orta gündəlik büdcənin 30,4 qatından çox olmur.'],
+        ['Google Ads-in nəticəsi nə vaxt görünür?', 'Reklamlar təsdiqləndikdən sonra trafik dərhal başlaya bilər. Amma kampaniyanın optimallaşdırılması və bir müraciətin qiymətinin sabitləşməsi üçün adətən 2–4 həftə məlumat toplamaq lazımdır.'],
+        ['Saytsız Google Ads vermək olarmı?', 'Zəng reklamları ilə qismən mümkündür, amma açılış səhifəsi olmadan Keyfiyyət Balı və nəticələr adətən zəif olur. Kiçik büdcə ilə belə, sadə landing page daha yaxşı nəticə verir.'],
+    ],
 ];

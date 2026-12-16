@@ -88,10 +88,15 @@ class SitemapController extends Controller
 
         // lastmod yalnız bloq siyahısı ilə həqiqətən dəyişən səhifələrə; digər statik səhifələrdə saxta lastmod verilmir
         $listingPaths = ['/', '/en', '/ru', '/bloqlar', '/blogs', '/blogi'];
+        // Məzmunu həqiqətən dəyişən səhifələrin real tarixi (config/seo.php)
+        $pageMod = config('seo.page_lastmod', []);
         foreach ($statics as [$path, $priority, $freq]) {
+            if (in_array($path, config('seo.noindex_paths', []), true)) {
+                continue;
+            }
             $urls[] = [
                 'loc'        => $base . $path,
-                'lastmod'    => in_array($path, $listingPaths, true) ? $staticMod : null,
+                'lastmod'    => in_array($path, $listingPaths, true) ? $staticMod : ($pageMod[$path] ?? null),
                 'changefreq' => $freq,
                 'priority'   => $priority,
             ];
@@ -139,5 +144,49 @@ class SitemapController extends Controller
 
         return response($content, 200)
             ->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * Müvəqqəti təmizlik sitemap-i: noindex və ya 301 edilmiş URL-lər, lastmod = dəyişikliyin real tarixi.
+     * Məqsəd Google-un köhnə «index» nüsxəsini tez yeniləməsidir. seo.cleanup_until tarixindən sonra özü 404 verir
+     * və robots.txt-dən çıxır.
+     */
+    public function cleanup()
+    {
+        abort_unless(self::cleanupActive(), 404);
+
+        $base = rtrim(config('app.url'), '/');
+        $urls = [];
+        $add  = function (string $path, string $date) use (&$urls, $base) {
+            $urls[] = ['loc' => $base . $path, 'lastmod' => $date, 'changefreq' => null, 'priority' => null];
+        };
+
+        $add('/dev-notes', '2026-12-07');
+        foreach (DB::table('notes')->orderBy('id')->pluck('id') as $id) {
+            $add('/dev-notes/' . $id, '2026-12-07');
+        }
+
+        $dates = config('seo.cleanup_dates', []);
+        foreach (DB::table('blogs')->orderBy('id')->get(['id', 'slug_az', 'slug_en', 'slug_ru', 'noindex', 'noindex_langs']) as $blog) {
+            $langs = array_filter(array_map('trim', explode(',', (string) $blog->noindex_langs)));
+            foreach (['az', 'en', 'ru'] as $lang) {
+                $slug = $blog->{'slug_' . $lang};
+                if ($slug && ($blog->noindex || in_array($lang, $langs, true))) {
+                    $add('/blog-details/' . $slug, $dates[$blog->id . ':' . $lang] ?? $dates[$blog->id] ?? '2026-12-17');
+                }
+            }
+        }
+
+        foreach (config('seo.noindex_paths', []) as $path) {
+            $add($path, '2026-12-17');
+        }
+
+        return response(view('front.sitemap', compact('urls'))->render(), 200)
+            ->header('Content-Type', 'application/xml');
+    }
+
+    public static function cleanupActive(): bool
+    {
+        return now()->toDateString() <= (string) config('seo.cleanup_until', '');
     }
 }
